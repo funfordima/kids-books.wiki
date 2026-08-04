@@ -1,27 +1,51 @@
 # Setup And Access
 
-## Verified Step 1 runtime
+## Local service configuration
 
-The authoritative Step 1 verification used:
+Prerequisites are Docker Engine and Docker Compose v2. From the repository root, create the ignored active configuration from the committed local-only example:
 
-- `node:22.23.1-bookworm-slim`
-- image digest `sha256:53ada149d435c38b14476cb57e4a7da73c15595aba79bd6971b547ceb6d018bf`
-- Node `v22.23.1`
-- npm `10.9.8`
+```powershell
+Copy-Item infra/docker/.env.example infra/docker/.env
+```
 
-The root manifest declares Node `>=20.9.0` and npm `>=10.0.0`, but the exact independently verified path is Node 22.23.1. A reviewer recorded Node 20 patch-level toolchain alignment as a non-blocking follow-up; contributors should prefer the pinned Node 22 container until a broader runtime matrix is verified.
+Do not commit the active `.env`, reuse the example values in production, or place personal, child, or product data in smoke fixtures. PostgreSQL, Redis, and both MinIO endpoints bind to `127.0.0.1` by default.
 
-## Reproducible container workflow
+Default host ports are PostgreSQL `5432`, Redis `6379`, MinIO API `9000`, and MinIO console `9001`. Each host port is configurable in `infra/docker/.env`. If PostgreSQL `5432` is already occupied, for example, set `POSTGRES_PORT=15432`; clients then connect to host port `15432` while the container continues using `5432`.
 
-1. Obtain the exact commit as a clean archive or clone.
-2. Copy/extract it into the container's own filesystem.
-3. Confirm there is no pre-existing `node_modules`.
-4. Run `npm ci` from the committed lockfile.
-5. Run the root gates and application smoke checks.
+## Validate, start, and inspect
 
-For authoritative checks from a Windows host, prefer a container-local checkout over a Windows bind-mounted working tree. Bind mounts can introduce host filesystem latency, locking, permissions, or incompatible `node_modules` behavior; a container-local archive keeps dependency installation and generated output on the Linux filesystem and makes failures easier to attribute to the candidate. This is why the Tester evidence identifies a “fresh container-local archive.”
+```powershell
+docker compose --env-file infra/docker/.env -f infra/docker/compose.yaml config --quiet
+docker compose --env-file infra/docker/.env -f infra/docker/compose.yaml up -d --wait --wait-timeout 120
+docker compose --env-file infra/docker/.env -f infra/docker/compose.yaml ps
+```
 
-## Commands
+All three services must report healthy. The canonical guide includes direct PostgreSQL query, Redis `PING`, and MinIO live-health checks. Use the configured host port in host-side probes when a default is changed.
+
+## Lifecycle and persistence
+
+`stop` followed by `start`, or `down` followed by `up`, preserves PostgreSQL rows, Redis append-only data, and MinIO objects in named volumes.
+
+```powershell
+docker compose --env-file infra/docker/.env -f infra/docker/compose.yaml stop
+docker compose --env-file infra/docker/.env -f infra/docker/compose.yaml start
+```
+
+> **Destructive reset:** `docker compose --env-file infra/docker/.env -f infra/docker/compose.yaml down --volumes` permanently deletes all PostgreSQL rows, Redis keys, and MinIO objects owned by this Compose project. Run it only when intentional.
+
+## Diagnostics
+
+```powershell
+docker compose --env-file infra/docker/.env -f infra/docker/compose.yaml config
+docker compose --env-file infra/docker/.env -f infra/docker/compose.yaml ps --all
+docker compose --env-file infra/docker/.env -f infra/docker/compose.yaml logs --tail 100 postgres redis minio
+```
+
+Typical causes are missing required variables, occupied host ports, image-pull failures, or failed health checks. Preserve the failed state long enough to inspect it, and do not report success while a service is starting, unhealthy, or exited.
+
+## Application quality gates
+
+The established root gates remain:
 
 ```text
 npm ci
@@ -30,20 +54,19 @@ npm run typecheck
 npm run lint
 npm test
 npm run test:coverage
-npx tsc --noEmit
-npx vitest run --coverage
-npm audit --audit-level=high
-npm audit --omit=dev --audit-level=high
+npm audit --omit=dev --json
 ```
 
-No external credentials are required for the Step 1 backend/frontend startup smoke.
+The exact Step 2 candidate passed the non-audit gates. The production audit still reports the three inherited high findings tracked by [#70](https://github.com/funfordima/kids-books/issues/70); do not interpret the merged infrastructure milestone as production readiness.
 
 ## GitHub access
 
-Agents use non-interactive token authentication and must never print or store credentials in issues, logs, commits, or this wiki. Canonical instructions: [Agent GitHub Access](https://github.com/funfordima/kids-books/blob/development/.github/AGENT_GITHUB_ACCESS.md).
+Agents use non-interactive authentication and must never print or store credentials in issues, logs, commits, or this wiki. Canonical instructions: [Agent GitHub Access](https://github.com/funfordima/kids-books/blob/development/.github/AGENT_GITHUB_ACCESS.md).
 
 ## Sources
 
-- [Developer evidence #22](https://github.com/funfordima/kids-books/issues/22#issuecomment-4962134326)
-- [Tester evidence #23](https://github.com/funfordima/kids-books/issues/23#issuecomment-4962182609)
-- [Reviewer evidence #24](https://github.com/funfordima/kids-books/issues/24#issuecomment-4962207927)
+- [Local infrastructure guide](https://github.com/funfordima/kids-books/blob/development/infra/docker/README.md)
+- [Environment example](https://github.com/funfordima/kids-books/blob/development/infra/docker/.env.example)
+- [Compose definition](https://github.com/funfordima/kids-books/blob/development/infra/docker/compose.yaml)
+- [Tester evidence #27](https://github.com/funfordima/kids-books/issues/27#issuecomment-5171040970)
+- [Project state](https://github.com/funfordima/kids-books/blob/development/docs/PROJECT_STATE.md)

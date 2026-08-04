@@ -1,18 +1,23 @@
 # Kids Books Knowledge Base
 
-Durable project memory for [funfordima/kids-books](https://github.com/funfordima/kids-books). The GitHub Projects board remains the source of truth for work status; this wiki summarizes architecture, decisions, and operating lessons.
+Durable project memory for [funfordima/kids-books](https://github.com/funfordima/kids-books). The [DarkFactory SDLC board](https://github.com/users/funfordima/projects/2) remains the source of truth for live work status; this wiki summarizes architecture, decisions, and operating lessons.
 
 ## Current milestone
 
-**Step 1 — monorepo bootstrap: approved, awaiting integration.**
+**Step 2 — local PostgreSQL, Redis, and MinIO infrastructure: integrated into `development`.**
 
-The candidate in [PR #13](https://github.com/funfordima/kids-books/pull/13) is still draft and unmerged at [`eeec659e`](https://github.com/funfordima/kids-books/commit/eeec659e31fd2195c72a0ec4e8ab73c66442d1e7). [Tester #23](https://github.com/funfordima/kids-books/issues/23#issuecomment-4962182609) reports PASS and [CodeReviewer #24](https://github.com/funfordima/kids-books/issues/24#issuecomment-4962207927) reports APPROVE for that exact head. Integration and final board state remain the Integrator/Orchestrator's responsibility.
+[PR #71](https://github.com/funfordima/kids-books/pull/71) merged at [`56031d17`](https://github.com/funfordima/kids-books/commit/56031d17e97e9c7b56c9881e11a859f22972861f). The exact implementation head was [`d923a476`](https://github.com/funfordima/kids-books/commit/d923a476cd7f223062bd5ddff95886e3b9250b95), with [Tester PASS](https://github.com/funfordima/kids-books/issues/27#issuecomment-5171040970) and [CodeReviewer APPROVE](https://github.com/funfordima/kids-books/issues/28#issuecomment-5175172969).
 
-- [Parent story #1](https://github.com/funfordima/kids-books/issues/1)
-- [Developer evidence #22](https://github.com/funfordima/kids-books/issues/22#issuecomment-4962134326)
-- [WikiCurator task #25](https://github.com/funfordima/kids-books/issues/25)
-- [SDLC plan](https://github.com/funfordima/kids-books/blob/development/docs/SDLC_PLAN.md)
-- [Candidate project state](https://github.com/funfordima/kids-books/blob/eeec659e31fd2195c72a0ec4e8ab73c66442d1e7/docs/PROJECT_STATE.md)
+The infrastructure dependency for Step 3 is now available. This does not mean Step 3 or any later product work has started or completed; eligibility and live status remain governed by the board and Orchestrator.
+
+- [Parent story #2](https://github.com/funfordima/kids-books/issues/2)
+- [Developer #26](https://github.com/funfordima/kids-books/issues/26)
+- [Tester #27](https://github.com/funfordima/kids-books/issues/27)
+- [CodeReviewer #28](https://github.com/funfordima/kids-books/issues/28)
+- [WikiCurator #29](https://github.com/funfordima/kids-books/issues/29)
+- [Deferred upstream advisory tracker #70](https://github.com/funfordima/kids-books/issues/70)
+- [Canonical project state](https://github.com/funfordima/kids-books/blob/development/docs/PROJECT_STATE.md)
+- [Canonical local infrastructure guide](https://github.com/funfordima/kids-books/blob/development/infra/docker/README.md)
 
 ## Pages
 

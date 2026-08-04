@@ -1,23 +1,29 @@
 # SDLC Progress
 
-The GitHub Projects board remains authoritative for live status. This page records durable milestone context only.
+The [GitHub Projects board](https://github.com/users/funfordima/projects/2) remains authoritative for live status. This page records durable integrated milestones and dependencies only.
 
 ## Step 1 — monorepo bootstrap
 
-**Status on 2026-07-13:** approved, awaiting integration.
+**Integrated:** [PR #13](https://github.com/funfordima/kids-books/pull/13) merged into `development` at [`08c7bc8d`](https://github.com/funfordima/kids-books/commit/08c7bc8d0eaed658356442f37c9a70f8aced2028). Parent [#1](https://github.com/funfordima/kids-books/issues/1) and its role work are Done on the board.
 
-- Parent [#1](https://github.com/funfordima/kids-books/issues/1) remains open.
-- [PR #13](https://github.com/funfordima/kids-books/pull/13) remains draft and unmerged, targeting `development`.
-- Exact candidate: [`eeec659e`](https://github.com/funfordima/kids-books/commit/eeec659e31fd2195c72a0ec4e8ab73c66442d1e7).
-- Developer [#22](https://github.com/funfordima/kids-books/issues/22#issuecomment-4962134326): COMPLETE.
-- Tester [#23](https://github.com/funfordima/kids-books/issues/23#issuecomment-4962182609): PASS for the exact candidate.
-- CodeReviewer [#24](https://github.com/funfordima/kids-books/issues/24#issuecomment-4962207927): APPROVE for the exact candidate.
-- WikiCurator [#25](https://github.com/funfordima/kids-books/issues/25): records durable architecture and decisions.
+## Step 2 — local PostgreSQL, Redis, and MinIO
 
-## Step 2 eligibility
+**Integrated on 2026-08-04:** [PR #71](https://github.com/funfordima/kids-books/pull/71) merged into `development` at [`56031d17`](https://github.com/funfordima/kids-books/commit/56031d17e97e9c7b56c9881e11a859f22972861f). Exact implementation head: [`d923a476`](https://github.com/funfordima/kids-books/commit/d923a476cd7f223062bd5ddff95886e3b9250b95).
 
-Step 2 is local infrastructure via Docker Compose for PostgreSQL, Redis, and MinIO. It is not yet eligible solely because Step 1 has review approval: the Integrator must first integrate PR #13, and the Orchestrator/board must advance the parent story and select the next work item. See the [SDLC implementation sequence](https://github.com/funfordima/kids-books/blob/development/docs/SDLC_PLAN.md#step-by-step-implementation-sequence-v1).
+- Parent story: [#2](https://github.com/funfordima/kids-books/issues/2).
+- Developer: [#26](https://github.com/funfordima/kids-books/issues/26) — Done.
+- Tester: [#27 exact-head PASS](https://github.com/funfordima/kids-books/issues/27#issuecomment-5171040970) — Done.
+- CodeReviewer: [#28 APPROVE](https://github.com/funfordima/kids-books/issues/28#issuecomment-5175172969) — Done.
+- WikiCurator: [#29](https://github.com/funfordima/kids-books/issues/29) — this wiki revision records the required durable context; consult the board for live status.
+
+The merged scope contains exactly the local PostgreSQL, Redis, and MinIO dependencies, their safe local configuration, health checks, direct smoke workflow, named-volume persistence, lifecycle, and diagnostics. It does not contain Prisma, BullMQ, backend domain modules, workers, or other Steps 3+ implementation.
+
+Three inherited high production audit findings remain unresolved through Next.js/PostCSS/Sharp. Their supported upstream remediation is postponed to [#70](https://github.com/funfordima/kids-books/issues/70), which remains Todo. This does not constitute remediation, production risk acceptance, or a production-safety claim.
+
+## Step 3 eligibility
+
+Step 2's infrastructure dependency is integrated, so Step 3 may be selected and refined under the repository workflow. This records dependency eligibility only: it does not claim that Step 3 has started or completed. The Orchestrator and board determine the next active work item.
 
 ## Next update trigger
 
-Update this page after PR #13 is integrated, using the integration commit and final board/issue state. Then replace “approved, awaiting integration” with the integrated result and record whether Step 2 became eligible.
+Update this page after the next integrated feature, a material architecture/governance change, or supported remediation of [#70](https://github.com/funfordima/kids-books/issues/70).

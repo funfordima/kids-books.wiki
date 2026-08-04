@@ -1,38 +1,47 @@
 # Architecture
 
-## Step 1 monorepo candidate
+## Application workspace baseline
 
-The approved candidate at [`eeec659e`](https://github.com/funfordima/kids-books/commit/eeec659e31fd2195c72a0ec4e8ab73c66442d1e7) establishes one npm workspace and lockfile:
+Step 1 established one npm workspace and lockfile for the NestJS backend, Next.js App Router frontend, and shared TypeScript contracts. It was integrated through [PR #13](https://github.com/funfordima/kids-books/pull/13) at [`08c7bc8d`](https://github.com/funfordima/kids-books/commit/08c7bc8d0eaed658356442f37c9a70f8aced2028).
 
 ```text
 apps/
   backend/       NestJS API scaffold
-  frontend/      Next.js App Router scaffold and preserved design system
+  frontend/      Next.js App Router scaffold and design system
 packages/
   shared/        @kids-books/shared typed contracts
+infra/docker/    Local service dependencies
 ```
 
-The root builds `shared` before either consumer. Both applications import the built `SHARED_PACKAGE_VERSION` contract, proving workspace resolution without duplicating types.
+## Step 2 local infrastructure topology
 
-## Responsibilities
+Step 2 was integrated through [PR #71](https://github.com/funfordima/kids-books/pull/71) at [`56031d17`](https://github.com/funfordima/kids-books/commit/56031d17e97e9c7b56c9881e11a859f22972861f). Its Compose project contains exactly three local services:
 
-| Workspace | Current responsibility | Explicitly deferred |
-|---|---|---|
-| `@kids-books/backend` | Minimal NestJS module, controller, service, HTTP startup | Auth, database, queues, AI, storage, billing |
-| `@kids-books/frontend` | Minimal Next.js App Router application; retains existing design-system assets | Product flows and pages |
-| `@kids-books/shared` | Buildable typed contract package consumed by both apps | Later domain schemas and SDK contracts |
+| Service | Pinned image | Default loopback endpoint | Health model | Named volume |
+|---|---|---|---|---|
+| PostgreSQL | `postgres:17.5-alpine3.21` | `127.0.0.1:5432` | `pg_isready` with configured database/user | `postgres_data` |
+| Redis | `redis:8.0.2-alpine3.21` | `127.0.0.1:6379` | authenticated `redis-cli ping` | `redis_data` |
+| MinIO | `minio/minio:RELEASE.2025-04-22T22-12-26Z` | API `127.0.0.1:9000`; console `127.0.0.1:9001` | `mc ready local` | `minio_data` |
 
-Step 2 adds local PostgreSQL, Redis, and MinIO infrastructure only after Step 1 is integrated and the board makes it eligible. The broader baseline remains NestJS, Next.js, PostgreSQL/Prisma, Redis/BullMQ, Google OAuth, and MinIO/S3; see the [SDLC Requirements Override](https://github.com/funfordima/kids-books/blob/development/docs/SDLC_PLAN.md#requirements-override-2026-07-09).
+Host bind addresses and ports are configurable in the ignored active `infra/docker/.env`. The committed `.env.example` contains local-only placeholders, not production credentials. Loopback binding is the default exposure boundary.
 
-## Root gates
+The application containers, Prisma integration, BullMQ queues/workers, authentication, AI generation, billing, and production orchestration are not part of Step 2.
 
-The root exposes `npm run build`, `npm run typecheck`, `npm run lint`, `npm test`, and `npm run test:coverage`. Typed ESLint 9 runs independently from strict TypeScript across all workspaces. Vitest/V8 enforces at least 65% lines and branches per workspace.
+## Operation and persistence
 
-Independent verification at the exact candidate reported 5/5 tests and 100% lines/branches in each workspace and in the literal root aggregate. Backend and frontend smoke probes returned HTTP 200 without external-service credentials. See [Tester PASS #23](https://github.com/funfordima/kids-books/issues/23#issuecomment-4962182609).
+Compose validates required variables before startup. `up -d --wait --wait-timeout 120` waits for service-specific health checks. Direct smoke evidence uses a PostgreSQL query, Redis `PING`, and the MinIO live-health endpoint. The independent [exact-head Tester PASS](https://github.com/funfordima/kids-books/issues/27#issuecomment-5171040970) also verified the services on loopback, including PostgreSQL on alternate host port `15432`.
+
+PostgreSQL rows, Redis append-only data, and MinIO objects persist across `stop`/`start` and `down`/`up` because containers use named volumes. The `down --volumes` path is intentionally separate and destructive: it permanently removes the local data owned by this Compose project.
+
+When startup fails, inspect the rendered model, `ps --all`, and service logs. Common causes are a missing variable, occupied host port, image-pull problem, or failing health check. A starting, unhealthy, or exited service is not a successful stack.
 
 ## Sources
 
-- [Parent story and acceptance criteria #1](https://github.com/funfordima/kids-books/issues/1)
-- [PR #13](https://github.com/funfordima/kids-books/pull/13)
-- [Candidate `package.json`](https://github.com/funfordima/kids-books/blob/eeec659e31fd2195c72a0ec4e8ab73c66442d1e7/package.json)
-- [Candidate project state](https://github.com/funfordima/kids-books/blob/eeec659e31fd2195c72a0ec4e8ab73c66442d1e7/docs/PROJECT_STATE.md)
+- [Step 2 story #2](https://github.com/funfordima/kids-books/issues/2)
+- [Merged PR #71](https://github.com/funfordima/kids-books/pull/71)
+- [Integration commit](https://github.com/funfordima/kids-books/commit/56031d17e97e9c7b56c9881e11a859f22972861f)
+- [Compose definition](https://github.com/funfordima/kids-books/blob/development/infra/docker/compose.yaml)
+- [Environment example](https://github.com/funfordima/kids-books/blob/development/infra/docker/.env.example)
+- [Operator guide](https://github.com/funfordima/kids-books/blob/development/infra/docker/README.md)
+- [Project state](https://github.com/funfordima/kids-books/blob/development/docs/PROJECT_STATE.md)
+- [SDLC plan](https://github.com/funfordima/kids-books/blob/development/docs/SDLC_PLAN.md)
