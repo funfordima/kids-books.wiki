@@ -27,6 +27,24 @@ Host bind addresses and ports are configurable in the ignored active `infra/dock
 
 The application containers, Prisma integration, BullMQ queues/workers, authentication, AI generation, billing, and production orchestration are not part of Step 2.
 
+## Step 3 backend boundary architecture
+
+Step 3 is active on [parent story #3](https://github.com/funfordima/kids-books/issues/3) through draft [PR #77](https://github.com/funfordima/kids-books/pull/77). Candidate [`aa6857c0`](https://github.com/funfordima/kids-books/commit/aa6857c0fc04a52461c444adb06dfa48dd30e757) establishes typed NestJS backend boundaries only; it is not integrated into `development` until the board and PR complete.
+
+`AppModule` composes five backend feature modules:
+
+| Module | Boundary introduced | Later-step behavior |
+|---|---|---|
+| `AuthModule` | Google OAuth readiness/start/callback contracts, replaceable config source, authenticated parent/session types | No provider redirect, token exchange, Passport/session/JWT implementation, or credential use |
+| `UsersModule` | Protected current-user/profile boundary and user module status | User persistence/profile lookup is explicitly deferred |
+| `BooksModule` | Protected list/detail/create boundaries, book-create DTO validation, identifier validation | Book persistence and generation are explicitly deferred |
+| `TemplatesModule` | Protected list/detail boundaries and template module status | Template persistence/catalog behavior is explicitly deferred |
+| `JobsModule` | Protected job-status boundary and queue status contract | BullMQ/Redis queue processing is explicitly deferred |
+
+The protected users, books, templates, and jobs route boundaries fail closed without an authenticated parent context. Authenticated domain operations that depend on future persistence or queues return explicit `ServiceUnavailableException` deferred-operation errors instead of fabricated product data.
+
+The candidate intentionally avoids Prisma, BullMQ implementation, OpenAI, storage clients, Stripe, frontend UI, real Google OAuth provider packages, secrets, PII, and child data. Tester evidence on [#31](https://github.com/funfordima/kids-books/issues/31) verified typecheck, lint, tests with coverage above 65%, and HTTP smoke behavior for fail-closed protected routes. CodeReviewer [#32](https://github.com/funfordima/kids-books/issues/32) approved the same candidate.
+
 ## Operation and persistence
 
 Compose validates required variables before startup. `up -d --wait --wait-timeout 120` waits for service-specific health checks. Direct smoke evidence uses a PostgreSQL query, Redis `PING`, and the MinIO live-health endpoint. The independent [exact-head Tester PASS](https://github.com/funfordima/kids-books/issues/27#issuecomment-5171040970) also verified the services on loopback, including PostgreSQL on alternate host port `15432`.
@@ -38,6 +56,8 @@ When startup fails, inspect the rendered model, `ps --all`, and service logs. Co
 ## Sources
 
 - [Step 2 story #2](https://github.com/funfordima/kids-books/issues/2)
+- [Step 3 story #3](https://github.com/funfordima/kids-books/issues/3)
+- [Step 3 PR #77](https://github.com/funfordima/kids-books/pull/77)
 - [Merged PR #71](https://github.com/funfordima/kids-books/pull/71)
 - [Integration commit](https://github.com/funfordima/kids-books/commit/56031d17e97e9c7b56c9881e11a859f22972861f)
 - [Compose definition](https://github.com/funfordima/kids-books/blob/development/infra/docker/compose.yaml)
