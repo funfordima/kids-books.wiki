@@ -55,6 +55,22 @@ Step 5 was integrated through [PR #80](https://github.com/funfordima/kids-books/
 
 Step 5 intentionally does not add OpenAI, DALL-E, prompt construction, storage upload, direct Prisma job persistence, HTTP generation endpoints, frontend polling, or production worker deployment. Step 6 supplies the provider-aware generation processors on top of these ports.
 
+## AI Generation Safety Architecture
+
+Step 6 was integrated through [PR #81](https://github.com/funfordima/kids-books/pull/81) at [`9fb7d40`](https://github.com/funfordima/kids-books/commit/9fb7d40e2079b833c0b8bcd9dd65c146d7a6717a). Reviewed head [`58505cd`](https://github.com/funfordima/kids-books/commit/58505cd4f2325373bcc7968150f25e948be3c3ed) adds safe, configurable generation boundaries.
+
+| Area | Decision |
+|---|---|
+| Provider configuration | OpenAI API key, text model, image model, moderation model, and timeout are server-only environment config. Defaults are currently `gpt-5.1`, `gpt-image-1`, and `omni-moderation-latest`, but domain services depend on ports rather than model literals. |
+| Story validation | Book config validation covers age band, story type matrix, educational subtype requirement, page count 8/12/16, bounded personalization, and prompt-injection delimiting. |
+| Structured output | Text generation uses a Responses structured-output adapter plus local exact title/page schema validation and ordered page-count checks. |
+| Moderation order | Parent free text is moderated before text generation. Generated title, page text, and illustration descriptions are moderated before persistence and picture enqueue. Image prompts are moderated before image provider calls. |
+| Persistence and queue | Approved story persistence and picture enqueue are ports. Persistence happens before one idempotent Step 5 picture job per saved page. Queue/persistence failures are retryable and do not claim a book is ready. |
+| Image boundary | Picture jobs load approved page/style data, build child-safe no-text prompts, report Step 5 lifecycle progress, and call an image provider port. Production storage/upload remains out of scope. |
+| Error safety | Validation, safety, schema, empty/malformed provider output, timeout, 429, 4xx, and unknown provider failures map to stable sanitized error codes and retryability. Raw provider bodies, prompts, keys, PII, and stack traces are not logged or persisted by these boundaries. |
+
+All automated tests use mocks/fakes for provider, persistence, and queue ports. No live paid provider call is required for the Step 6 gate.
+
 ## Sources
 
 - [Step 4 story #4](https://github.com/funfordima/kids-books/issues/4)
@@ -64,4 +80,8 @@ Step 5 intentionally does not add OpenAI, DALL-E, prompt construction, storage u
 - [Step 5 story #5](https://github.com/funfordima/kids-books/issues/5)
 - [Step 5 PR #80](https://github.com/funfordima/kids-books/pull/80)
 - [Step 5 queue source](https://github.com/funfordima/kids-books/tree/development/apps/backend/src/jobs)
+- [Step 6 story #6](https://github.com/funfordima/kids-books/issues/6)
+- [Step 6 PR #81](https://github.com/funfordima/kids-books/pull/81)
+- [AI provider decision](https://github.com/funfordima/kids-books/blob/development/docs/AI_PROVIDER_DECISION.md)
+- [Step 6 generation source](https://github.com/funfordima/kids-books/tree/development/apps/backend/src/generation)
 - [Project state](https://github.com/funfordima/kids-books/blob/development/docs/PROJECT_STATE.md)

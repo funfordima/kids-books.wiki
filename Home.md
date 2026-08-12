@@ -4,13 +4,13 @@ Durable project memory for [funfordima/kids-books](https://github.com/funfordima
 
 ## Current As Of 2026-08-11
 
-**Step 5 - BullMQ generation queue scaffold is integrated into `development`.**
+**Step 6 - safe configurable AI generation boundaries are integrated into `development`.**
 
-[PR #80](https://github.com/funfordima/kids-books/pull/80) merged at [`a8b9a52`](https://github.com/funfordima/kids-books/commit/a8b9a52f0c446dec2fefa86b3da4b33dccf69967). Reviewed implementation head [`692d49b`](https://github.com/funfordima/kids-books/commit/692d49b6fa9fcf39aa1ce7116707f38412da22ba) adds provider-independent BullMQ book and picture queues, typed payload validation, deterministic job IDs, retry/retention policy, worker processor ports, progress/error lifecycle boundaries, and Step 6 handoff constraints.
+[PR #81](https://github.com/funfordima/kids-books/pull/81) merged at [`9fb7d40`](https://github.com/funfordima/kids-books/commit/9fb7d40e2079b833c0b8bcd9dd65c146d7a6717a). Reviewed implementation head [`58505cd`](https://github.com/funfordima/kids-books/commit/58505cd4f2325373bcc7968150f25e948be3c3ed) adds provider-independent story/image generation ports, server-only OpenAI configuration, structured story validation, fail-closed moderation ordering, Step 5 picture-job enqueue integration, image prompt safety, and sanitized provider error mapping.
 
-Evidence: [parent #5](https://github.com/funfordima/kids-books/issues/5), [Developer #38](https://github.com/funfordima/kids-books/issues/38), [Tester PASS #39](https://github.com/funfordima/kids-books/issues/39#issuecomment-5259962691), [CodeReviewer APPROVE #40](https://github.com/funfordima/kids-books/issues/40#issuecomment-5259964918), and [WikiCurator #41](https://github.com/funfordima/kids-books/issues/41).
+Evidence: [parent #6](https://github.com/funfordima/kids-books/issues/6), [Developer #42](https://github.com/funfordima/kids-books/issues/42), [Tester PASS #43](https://github.com/funfordima/kids-books/issues/43#issuecomment-5264371644), [CodeReviewer APPROVE #44](https://github.com/funfordima/kids-books/issues/44#issuecomment-5264375473), and [WikiCurator #45](https://github.com/funfordima/kids-books/issues/45).
 
-Step 6 AI generation provider boundaries are the next implementation dependency. Eligibility and live status remain governed by the board and Orchestrator.
+Step 7 frontend book-creation flow is the next implementation dependency. Eligibility and live status remain governed by the board and Orchestrator.
 
 ## Pages
 

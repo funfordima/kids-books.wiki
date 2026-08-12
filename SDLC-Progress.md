@@ -38,6 +38,18 @@ The merged scope contains the Prisma schema, initial migration, generated-client
 
 The merged scope contains typed BullMQ queue payloads, Redis config validation, deterministic job IDs, producer and worker factory scaffolds, processor/progress lifecycle ports, retry/retention policy, sanitized queue errors, shutdown behavior, and tests. It does not contain provider calls, AI prompt construction, image upload, direct Prisma job persistence, HTTP generation endpoints, frontend polling, or production worker deployment.
 
+## Step 6 - Safe Configurable AI Generation
+
+**Integrated on 2026-08-12:** [PR #81](https://github.com/funfordima/kids-books/pull/81) merged into `development` at [`9fb7d40`](https://github.com/funfordima/kids-books/commit/9fb7d40e2079b833c0b8bcd9dd65c146d7a6717a). Exact reviewed head: [`58505cd`](https://github.com/funfordima/kids-books/commit/58505cd4f2325373bcc7968150f25e948be3c3ed).
+
+- Parent story: [#6](https://github.com/funfordima/kids-books/issues/6).
+- Developer: [#42](https://github.com/funfordima/kids-books/issues/42) - Done after safe generation implementation and reviewer-requested adapter error-mapping follow-up.
+- Tester: [#43 PASS](https://github.com/funfordima/kids-books/issues/43#issuecomment-5264371644) - Done for `58505cd`; root lint/typecheck/build/coverage/audit passed, backend coverage was 88.97% lines and 76.71% branches.
+- CodeReviewer: [#44 APPROVE](https://github.com/funfordima/kids-books/issues/44#issuecomment-5264375473) - Done for `58505cd`.
+- WikiCurator: [#45](https://github.com/funfordima/kids-books/issues/45) - this wiki revision records the model/API decision, AI safety flow, and phase progress.
+
+The merged scope contains provider ports, OpenAI adapters, server-only config, book config and story schema validation, deterministic prompts, moderation ordering, approved-story persistence and page-loading ports, Step 5 picture enqueue integration, picture prompt processing, progress reporting, sanitized provider error mapping, tests, and provider decision docs. It does not contain frontend UI, billing, public-template publication, production credentials, object-storage upload, direct Prisma repository adapters, or live paid provider verification.
+
 ## Next Update Trigger
 
-Update this page after Step 6 integration, a material architecture/governance change, or any further dependency-security decision.
+Update this page after Step 7 integration, a material architecture/governance change, or any further dependency-security decision.

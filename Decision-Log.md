@@ -1,5 +1,13 @@
 # Decision Log
 
+## 2026-08-12 - Use Configurable Current OpenAI Defaults
+
+**Decision:** Step 6 supersedes fixed GPT-4o/DALL-E 3 planning assumptions and the stale Step 6 issue literals `gpt-5.6-terra` / `gpt-image-2`. Runtime behavior flows through typed provider ports and server-only environment config. Current defaults are `OPENAI_TEXT_MODEL=gpt-5.1`, `OPENAI_IMAGE_MODEL=gpt-image-1`, and `OPENAI_MODERATION_MODEL=omni-moderation-latest`.
+
+**Rationale:** A current official-docs check did not confirm `gpt-5.6-terra` or `gpt-image-2` as available API model names, while the implementation must avoid hard-coded deprecated provider choices. Keeping model IDs configurable protects the domain layer and lets tests mock all provider calls without live spend.
+
+**Sources:** [story #6](https://github.com/funfordima/kids-books/issues/6), [PR #81](https://github.com/funfordima/kids-books/pull/81), [AI provider decision](https://github.com/funfordima/kids-books/blob/development/docs/AI_PROVIDER_DECISION.md), [reviewed head](https://github.com/funfordima/kids-books/commit/58505cd4f2325373bcc7968150f25e948be3c3ed), [Tester PASS](https://github.com/funfordima/kids-books/issues/43#issuecomment-5264371644), and [Reviewer APPROVE](https://github.com/funfordima/kids-books/issues/44#issuecomment-5264375473).
+
 ## 2026-08-11 - Keep Generation Queues Provider-Independent
 
 **Decision:** Step 5 adds BullMQ book and picture generation queues, deterministic idempotency keys, retry/retention policy, typed progress/error lifecycle events, and injectable processor ports without adding OpenAI, DALL-E, storage upload, prompt construction, HTTP generation endpoints, or direct Prisma job persistence.
