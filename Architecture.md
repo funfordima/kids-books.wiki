@@ -85,6 +85,21 @@ Step 7 was integrated through [PR #83](https://github.com/funfordima/kids-books/
 | Honest states | Empty/error/unauthorized/rate-limit/unavailable states use accessible status and error panels. The UI does not fabricate books, call OpenAI/image providers directly, store tokens, or persist child data in browser storage. |
 | Scope boundary | Full reader pages, Stripe billing, PDF export, public-template publication, live OAuth/session exchange, and production deployment remain later work. |
 
+## Stripe Billing Architecture
+
+Step 8 was integrated through [PR #84](https://github.com/funfordima/kids-books/pull/84) at [`2ec79bc`](https://github.com/funfordima/kids-books/commit/2ec79bcd3af27d208010c8717d19b61df9e8b8bc). Reviewed head [`8ef2ddf`](https://github.com/funfordima/kids-books/commit/8ef2ddf113e7bbcf00929b417f09e6c50d17900d) adds secure subscription synchronization.
+
+| Area | Decision |
+|---|---|
+| Checkout ownership | The frontend starts checkout only through the backend. The backend validates the configured monthly Stripe Price as active, USD, $9.99, and recurring monthly before creating a hosted subscription checkout session. |
+| Trial policy | Trial eligibility is derived server-side from local subscription history. Eligible parents receive one seven-day trial; repeat trials are suppressed. |
+| Payment privacy | The app never handles raw card details, CVC, provider secrets, client secrets, raw webhook payloads, or webhook signatures in persistent storage. Checkout remains hosted by Stripe. |
+| Webhook verification | The Nest app enables raw request bodies so Stripe webhooks are verified with the raw body, `Stripe-Signature`, and the server-only webhook secret before side effects. |
+| Webhook receipts | Verified events are stored by unique Stripe event ID with safe metadata only. Completed duplicates are acknowledged without side effects; failed duplicates return retryable service-unavailable responses. |
+| Reconciliation | Subscription lifecycle and invoice events retrieve the current provider Subscription before local entitlement changes. Events older than the local `latestEventCreatedAt` are recorded as ignored with `stale_event` and cannot overwrite newer local state. |
+| Entitlement gating | Book creation calls backend billing entitlement checks and fails closed unless the latest local subscription state is active or trialing and unexpired. Frontend success redirects only display backend verification results; redirects do not grant access. |
+| Scope boundary | Refunds, proration, customer portal, multiple plans, production Stripe account or Price creation, deployment, and live payment verification remain later work. |
+
 ## Sources
 
 - [Step 4 story #4](https://github.com/funfordima/kids-books/issues/4)
@@ -102,4 +117,8 @@ Step 7 was integrated through [PR #83](https://github.com/funfordima/kids-books/
 - [Step 7 PR #83](https://github.com/funfordima/kids-books/pull/83)
 - [Step 7 frontend source](https://github.com/funfordima/kids-books/tree/development/apps/frontend/src/app)
 - [Step 7 shared wizard contract](https://github.com/funfordima/kids-books/blob/development/packages/shared/src/index.ts)
+- [Step 8 story #8](https://github.com/funfordima/kids-books/issues/8)
+- [Step 8 PR #84](https://github.com/funfordima/kids-books/pull/84)
+- [Step 8 billing source](https://github.com/funfordima/kids-books/tree/development/apps/backend/src/billing)
+- [Step 8 billing frontend](https://github.com/funfordima/kids-books/tree/development/apps/frontend/src/app/billing)
 - [Project state](https://github.com/funfordima/kids-books/blob/development/docs/PROJECT_STATE.md)

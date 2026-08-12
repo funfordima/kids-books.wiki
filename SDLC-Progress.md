@@ -62,6 +62,18 @@ The merged scope contains provider ports, OpenAI adapters, server-only config, b
 
 The merged scope contains public landing/pricing/templates/login/callback boundaries, protected dashboard/library/create shells, typed backend/auth client behavior, safe return-path handling, shared Zod wizard contracts, five-step in-memory book wizard, duplicate-submit prevention, accessible state panels, tests, and project-state docs. It does not contain Stripe billing, PDF export, public-template publication, live OAuth/session exchange, production deployment, or direct provider calls from the browser.
 
+## Step 8 - Secure Stripe Subscription Sync
+
+**Integrated on 2026-08-12:** [PR #84](https://github.com/funfordima/kids-books/pull/84) merged into `development` at [`2ec79bc`](https://github.com/funfordima/kids-books/commit/2ec79bcd3af27d208010c8717d19b61df9e8b8bc). Exact reviewed head: [`8ef2ddf`](https://github.com/funfordima/kids-books/commit/8ef2ddf113e7bbcf00929b417f09e6c50d17900d).
+
+- Parent story: [#8](https://github.com/funfordima/kids-books/issues/8).
+- Developer: [#50 COMPLETE](https://github.com/funfordima/kids-books/issues/50#issuecomment-5269820660) - Done after Stripe billing implementation and stale-event hardening follow-up.
+- Tester: [#51 PASS](https://github.com/funfordima/kids-books/issues/51#issuecomment-5269823011) - Done for `8ef2ddf`; Dockerized `npm ci`, root lint/typecheck/build/coverage/audit passed. Coverage included shared 3 tests, backend 77 tests, and frontend 16 tests; audit reported zero high vulnerabilities.
+- CodeReviewer: [#52 APPROVE](https://github.com/funfordima/kids-books/issues/52#issuecomment-5269836554) - Done for `8ef2ddf`; GitHub refused formal PR approval because the available authenticated account authored the PR, so the reviewer verdict is recorded on the role subtask.
+- WikiCurator: [#53](https://github.com/funfordima/kids-books/issues/53) - this wiki revision records billing architecture and phase progress.
+
+The merged scope contains Stripe billing config, hosted checkout creation, $9.99 monthly Price validation, one-time seven-day trial eligibility, billing APIs, webhook signature verification with raw request bodies, minimal webhook receipts, duplicate and retry handling, current-provider subscription reconciliation, stale event protection, Prisma subscription/webhook metadata, backend entitlement gating before book generation, frontend billing success/cancel routes, tests, and project-state docs. It does not contain refunds, proration, customer portal, multiple plans, production Stripe account or Price creation, deployment, PDF export, public-template publication, or live payment verification.
+
 ## Next Update Trigger
 
-Update this page after Step 8 integration, a material architecture/governance change, or any further dependency-security decision.
+Update this page after Step 9 integration, a material architecture/governance change, or any further dependency-security decision.

@@ -4,13 +4,13 @@ Durable project memory for [funfordima/kids-books](https://github.com/funfordima
 
 ## Current As Of 2026-08-12
 
-**Step 7 - accessible Next.js product foundation is integrated into `development`.**
+**Step 8 - secure Stripe subscription synchronization is integrated into `development`.**
 
-[PR #83](https://github.com/funfordima/kids-books/pull/83) merged at [`b6c71a9`](https://github.com/funfordima/kids-books/commit/b6c71a96254789bfe6aa1929bb367244a338b1a8). Reviewed implementation head [`3ee5146`](https://github.com/funfordima/kids-books/commit/3ee5146da8932c3d5d025a8346a5236f5d94f2cc) adds public pricing/templates/login/callback routes, fail-closed protected dashboard/library/create routes, typed frontend backend/auth clients, shared Zod wizard contracts, and a five-step in-memory book configuration wizard with honest loading/error/success states.
+[PR #84](https://github.com/funfordima/kids-books/pull/84) merged at [`2ec79bc`](https://github.com/funfordima/kids-books/commit/2ec79bcd3af27d208010c8717d19b61df9e8b8bc). Reviewed implementation head [`8ef2ddf`](https://github.com/funfordima/kids-books/commit/8ef2ddf113e7bbcf00929b417f09e6c50d17900d) adds backend-owned Stripe Checkout, $9.99 monthly subscription validation, one-time trial eligibility, raw-body webhook signature verification, unique webhook receipts, duplicate/retry handling, stale event protection, backend entitlement gating before book generation, and frontend billing routes that never grant access from a redirect alone.
 
-Evidence: [parent #7](https://github.com/funfordima/kids-books/issues/7), [Developer #46](https://github.com/funfordima/kids-books/issues/46#issuecomment-5269268060), [Tester PASS #47](https://github.com/funfordima/kids-books/issues/47#issuecomment-5269296738), [CodeReviewer APPROVE #48](https://github.com/funfordima/kids-books/issues/48#issuecomment-5269308340), and [WikiCurator #49](https://github.com/funfordima/kids-books/issues/49).
+Evidence: [parent #8](https://github.com/funfordima/kids-books/issues/8), [Developer #50](https://github.com/funfordima/kids-books/issues/50#issuecomment-5269820660), [Tester PASS #51](https://github.com/funfordima/kids-books/issues/51#issuecomment-5269823011), [CodeReviewer APPROVE #52](https://github.com/funfordima/kids-books/issues/52#issuecomment-5269836554), and [WikiCurator #53](https://github.com/funfordima/kids-books/issues/53).
 
-Step 8 secure Stripe subscription synchronization is the next implementation dependency. Eligibility and live status remain governed by the board and Orchestrator.
+Step 9 is the next implementation dependency. Eligibility and live status remain governed by the board and Orchestrator.
 
 ## Pages
 
