@@ -1,5 +1,13 @@
 # Decision Log
 
+## 2026-08-11 - Keep Generation Queues Provider-Independent
+
+**Decision:** Step 5 adds BullMQ book and picture generation queues, deterministic idempotency keys, retry/retention policy, typed progress/error lifecycle events, and injectable processor ports without adding OpenAI, DALL-E, storage upload, prompt construction, HTTP generation endpoints, or direct Prisma job persistence.
+
+**Rationale:** Queue reliability must be testable before provider calls exist. Keeping payloads identifier-only protects child/family privacy and gives Step 6 a narrow, replaceable processor boundary instead of coupling provider behavior directly to enqueue/worker infrastructure.
+
+**Sources:** [story #5](https://github.com/funfordima/kids-books/issues/5), [PR #80](https://github.com/funfordima/kids-books/pull/80), [reviewed head](https://github.com/funfordima/kids-books/commit/692d49b6fa9fcf39aa1ce7116707f38412da22ba), [Tester PASS](https://github.com/funfordima/kids-books/issues/39#issuecomment-5259962691), and [Reviewer APPROVE](https://github.com/funfordima/kids-books/issues/40#issuecomment-5259964918).
+
 ## 2026-08-10 - Use Per-Book Thumbs Up/Down Ratings
 
 **Decision:** Step 4 ratings are limited to `THUMBS_UP` and `THUMBS_DOWN`, tied to a required parent user and required book, with unique `(userId, bookId)`.

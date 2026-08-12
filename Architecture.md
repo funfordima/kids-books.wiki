@@ -39,10 +39,29 @@ Important constraints include unique page order per book, unique picture per pag
 
 `DatabaseModule` and `PrismaService` exist as a future wiring boundary and fail closed without `DATABASE_URL`, but they are not imported into `AppModule` yet. Controllers still return deferred-operation errors until repository-backed behavior is implemented in later stories.
 
+## Generation Queue Architecture
+
+Step 5 was integrated through [PR #80](https://github.com/funfordima/kids-books/pull/80) at [`a8b9a52`](https://github.com/funfordima/kids-books/commit/a8b9a52f0c446dec2fefa86b3da4b33dccf69967). Reviewed head [`692d49b`](https://github.com/funfordima/kids-books/commit/692d49b6fa9fcf39aa1ce7116707f38412da22ba) adds the provider-independent BullMQ queue scaffold.
+
+| Area | Decision |
+|---|---|
+| Queue separation | Book generation and picture generation use separate queue names and typed payload schemas. |
+| Payload privacy | Queue payloads carry identifiers, schema version, operation version, and correlation ID only; no prompts, child/family details, provider payloads, binaries, signed URLs, or secrets are enqueued. |
+| Idempotency | Job IDs are deterministic from queue type, schema version, operation version, and target ID, without colon characters. Repeated logical operations reuse the same BullMQ job ID; explicit operation-version changes create new IDs. |
+| Retry and retention | Jobs use three total attempts, BullMQ exponential backoff with a 1000 ms base, and 86400-second age-based terminal retention for completed and failed jobs. |
+| Processor ports | Workers dispatch to injected book/picture processor ports. Processors receive a typed progress context and cannot directly persist state through Prisma in Step 5. |
+| Lifecycle boundary | Queue lifecycle events cover queued, active, progress, completed, and failed states with job/target/correlation identifiers, attempts, sanitized errors, and bounded progress percent. |
+| Redis lifecycle | Redis config is server-side and validated from `REDIS_URL`; invalid protocol or database path fails closed. Queue resources close through Nest shutdown hooks. |
+
+Step 5 intentionally does not add OpenAI, DALL-E, prompt construction, storage upload, direct Prisma job persistence, HTTP generation endpoints, frontend polling, or production worker deployment. Step 6 supplies the provider-aware generation processors on top of these ports.
+
 ## Sources
 
 - [Step 4 story #4](https://github.com/funfordima/kids-books/issues/4)
 - [Step 4 PR #79](https://github.com/funfordima/kids-books/pull/79)
 - [Step 4 schema](https://github.com/funfordima/kids-books/blob/development/apps/backend/prisma/schema.prisma)
 - [Step 4 migration](https://github.com/funfordima/kids-books/blob/development/apps/backend/prisma/migrations/20260809121500_core_entities/migration.sql)
+- [Step 5 story #5](https://github.com/funfordima/kids-books/issues/5)
+- [Step 5 PR #80](https://github.com/funfordima/kids-books/pull/80)
+- [Step 5 queue source](https://github.com/funfordima/kids-books/tree/development/apps/backend/src/jobs)
 - [Project state](https://github.com/funfordima/kids-books/blob/development/docs/PROJECT_STATE.md)

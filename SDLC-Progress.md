@@ -26,6 +26,18 @@ The [GitHub Projects board](https://github.com/users/funfordima/projects/2) rema
 
 The merged scope contains the Prisma schema, initial migration, generated-client workflow, database service boundary, Step 4 state docs, Next.js audit remediation to 16.3.0, and orchestrator board-gate hardening. It does not contain repository-backed controller behavior, BullMQ workers, provider calls, AI generation, Stripe, storage uploads, PDF export, or production deployment.
 
+## Step 5 - BullMQ Generation Queue Scaffold
+
+**Integrated on 2026-08-11:** [PR #80](https://github.com/funfordima/kids-books/pull/80) merged into `development` at [`a8b9a52`](https://github.com/funfordima/kids-books/commit/a8b9a52f0c446dec2fefa86b3da4b33dccf69967). Exact reviewed head: [`692d49b`](https://github.com/funfordima/kids-books/commit/692d49b6fa9fcf39aa1ce7116707f38412da22ba).
+
+- Parent story: [#5](https://github.com/funfordima/kids-books/issues/5).
+- Developer: [#38](https://github.com/funfordima/kids-books/issues/38) - Done after queue scaffold implementation and reviewer-requested follow-up.
+- Tester: [#39 PASS](https://github.com/funfordima/kids-books/issues/39#issuecomment-5259962691) - Done for `692d49b`; root lint/typecheck/build/coverage/audit passed, backend coverage was 86.41% lines and 72.72% branches.
+- CodeReviewer: [#40 APPROVE](https://github.com/funfordima/kids-books/issues/40#issuecomment-5259964918) - Done for `692d49b`.
+- WikiCurator: [#41](https://github.com/funfordima/kids-books/issues/41) - this wiki revision records queue architecture and Step 6 boundaries.
+
+The merged scope contains typed BullMQ queue payloads, Redis config validation, deterministic job IDs, producer and worker factory scaffolds, processor/progress lifecycle ports, retry/retention policy, sanitized queue errors, shutdown behavior, and tests. It does not contain provider calls, AI prompt construction, image upload, direct Prisma job persistence, HTTP generation endpoints, frontend polling, or production worker deployment.
+
 ## Next Update Trigger
 
-Update this page after Step 5 integration, a material architecture/governance change, or any further dependency-security decision.
+Update this page after Step 6 integration, a material architecture/governance change, or any further dependency-security decision.
