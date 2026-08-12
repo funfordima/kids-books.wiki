@@ -2,15 +2,15 @@
 
 Durable project memory for [funfordima/kids-books](https://github.com/funfordima/kids-books). The [DarkFactory SDLC board](https://github.com/users/funfordima/projects/2) remains the source of truth for live work status; this wiki summarizes architecture, decisions, and operating lessons.
 
-## Current As Of 2026-08-11
+## Current As Of 2026-08-12
 
-**Step 6 - safe configurable AI generation boundaries are integrated into `development`.**
+**Step 7 - accessible Next.js product foundation is integrated into `development`.**
 
-[PR #81](https://github.com/funfordima/kids-books/pull/81) merged at [`9fb7d40`](https://github.com/funfordima/kids-books/commit/9fb7d40e2079b833c0b8bcd9dd65c146d7a6717a). Reviewed implementation head [`58505cd`](https://github.com/funfordima/kids-books/commit/58505cd4f2325373bcc7968150f25e948be3c3ed) adds provider-independent story/image generation ports, server-only OpenAI configuration, structured story validation, fail-closed moderation ordering, Step 5 picture-job enqueue integration, image prompt safety, and sanitized provider error mapping.
+[PR #83](https://github.com/funfordima/kids-books/pull/83) merged at [`b6c71a9`](https://github.com/funfordima/kids-books/commit/b6c71a96254789bfe6aa1929bb367244a338b1a8). Reviewed implementation head [`3ee5146`](https://github.com/funfordima/kids-books/commit/3ee5146da8932c3d5d025a8346a5236f5d94f2cc) adds public pricing/templates/login/callback routes, fail-closed protected dashboard/library/create routes, typed frontend backend/auth clients, shared Zod wizard contracts, and a five-step in-memory book configuration wizard with honest loading/error/success states.
 
-Evidence: [parent #6](https://github.com/funfordima/kids-books/issues/6), [Developer #42](https://github.com/funfordima/kids-books/issues/42), [Tester PASS #43](https://github.com/funfordima/kids-books/issues/43#issuecomment-5264371644), [CodeReviewer APPROVE #44](https://github.com/funfordima/kids-books/issues/44#issuecomment-5264375473), and [WikiCurator #45](https://github.com/funfordima/kids-books/issues/45).
+Evidence: [parent #7](https://github.com/funfordima/kids-books/issues/7), [Developer #46](https://github.com/funfordima/kids-books/issues/46#issuecomment-5269268060), [Tester PASS #47](https://github.com/funfordima/kids-books/issues/47#issuecomment-5269296738), [CodeReviewer APPROVE #48](https://github.com/funfordima/kids-books/issues/48#issuecomment-5269308340), and [WikiCurator #49](https://github.com/funfordima/kids-books/issues/49).
 
-Step 7 frontend book-creation flow is the next implementation dependency. Eligibility and live status remain governed by the board and Orchestrator.
+Step 8 secure Stripe subscription synchronization is the next implementation dependency. Eligibility and live status remain governed by the board and Orchestrator.
 
 ## Pages
 

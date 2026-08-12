@@ -50,6 +50,18 @@ The merged scope contains typed BullMQ queue payloads, Redis config validation, 
 
 The merged scope contains provider ports, OpenAI adapters, server-only config, book config and story schema validation, deterministic prompts, moderation ordering, approved-story persistence and page-loading ports, Step 5 picture enqueue integration, picture prompt processing, progress reporting, sanitized provider error mapping, tests, and provider decision docs. It does not contain frontend UI, billing, public-template publication, production credentials, object-storage upload, direct Prisma repository adapters, or live paid provider verification.
 
+## Step 7 - Accessible Next.js Product Foundation
+
+**Integrated on 2026-08-12:** [PR #83](https://github.com/funfordima/kids-books/pull/83) merged into `development` at [`b6c71a9`](https://github.com/funfordima/kids-books/commit/b6c71a96254789bfe6aa1929bb367244a338b1a8). Exact reviewed head: [`3ee5146`](https://github.com/funfordima/kids-books/commit/3ee5146da8932c3d5d025a8346a5236f5d94f2cc).
+
+- Parent story: [#7](https://github.com/funfordima/kids-books/issues/7).
+- Developer: [#46 COMPLETE](https://github.com/funfordima/kids-books/issues/46#issuecomment-5269268060) - Done after frontend/shared implementation.
+- Tester: [#47 PASS](https://github.com/funfordima/kids-books/issues/47#issuecomment-5269296738) - Done for `3ee5146`; clean install, root lint/typecheck/build/coverage/audit passed. Frontend coverage was 80.23% lines and 75% branches.
+- CodeReviewer: [#48 APPROVE](https://github.com/funfordima/kids-books/issues/48#issuecomment-5269308340) - Done for `3ee5146`; GitHub refused formal PR approval because the available authenticated account authored the PR, so the reviewer verdict is recorded on the role subtask.
+- WikiCurator: [#49](https://github.com/funfordima/kids-books/issues/49) - this wiki revision records the frontend architecture and phase progress.
+
+The merged scope contains public landing/pricing/templates/login/callback boundaries, protected dashboard/library/create shells, typed backend/auth client behavior, safe return-path handling, shared Zod wizard contracts, five-step in-memory book wizard, duplicate-submit prevention, accessible state panels, tests, and project-state docs. It does not contain Stripe billing, PDF export, public-template publication, live OAuth/session exchange, production deployment, or direct provider calls from the browser.
+
 ## Next Update Trigger
 
-Update this page after Step 7 integration, a material architecture/governance change, or any further dependency-security decision.
+Update this page after Step 8 integration, a material architecture/governance change, or any further dependency-security decision.

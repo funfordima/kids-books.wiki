@@ -71,6 +71,20 @@ Step 6 was integrated through [PR #81](https://github.com/funfordima/kids-books/
 
 All automated tests use mocks/fakes for provider, persistence, and queue ports. No live paid provider call is required for the Step 6 gate.
 
+## Frontend Product Foundation
+
+Step 7 was integrated through [PR #83](https://github.com/funfordima/kids-books/pull/83) at [`b6c71a9`](https://github.com/funfordima/kids-books/commit/b6c71a96254789bfe6aa1929bb367244a338b1a8). Reviewed head [`3ee5146`](https://github.com/funfordima/kids-books/commit/3ee5146da8932c3d5d025a8346a5236f5d94f2cc) adds the accessible Next.js product foundation.
+
+| Area | Decision |
+|---|---|
+| Public routes | `/`, `/pricing`, `/templates`, `/login`, and `/auth/callback` are honest App Router boundaries. Pricing does not start Stripe Checkout yet; templates and auth surfaces show backend-driven states. |
+| Protected routes | `/dashboard`, `/library`, and `/create` call the backend session boundary and redirect unauthenticated users to `/login` with a normalized same-origin return path. Protected content is not rendered before session success. |
+| Frontend backend client | `apps/frontend/src/lib/backend-client.ts` centralizes `NEXT_PUBLIC_API_BASE_URL`, `credentials: "include"`, timeout/cancellation, typed success/error unions, safe status mapping, and schema-safe book submission. |
+| Shared wizard contract | `@kids-books/shared` exports Zod contracts for age bands, pronouns, page counts, age/story matrix, educational subtype requirement, settings, illustration styles, book wizard config, and safe return paths. |
+| Wizard state | The five-step book wizard stores parent-entered personalization in component memory only, validates through the shared contract, disables duplicate submission, and sends one typed backend request. |
+| Honest states | Empty/error/unauthorized/rate-limit/unavailable states use accessible status and error panels. The UI does not fabricate books, call OpenAI/image providers directly, store tokens, or persist child data in browser storage. |
+| Scope boundary | Full reader pages, Stripe billing, PDF export, public-template publication, live OAuth/session exchange, and production deployment remain later work. |
+
 ## Sources
 
 - [Step 4 story #4](https://github.com/funfordima/kids-books/issues/4)
@@ -84,4 +98,8 @@ All automated tests use mocks/fakes for provider, persistence, and queue ports. 
 - [Step 6 PR #81](https://github.com/funfordima/kids-books/pull/81)
 - [AI provider decision](https://github.com/funfordima/kids-books/blob/development/docs/AI_PROVIDER_DECISION.md)
 - [Step 6 generation source](https://github.com/funfordima/kids-books/tree/development/apps/backend/src/generation)
+- [Step 7 story #7](https://github.com/funfordima/kids-books/issues/7)
+- [Step 7 PR #83](https://github.com/funfordima/kids-books/pull/83)
+- [Step 7 frontend source](https://github.com/funfordima/kids-books/tree/development/apps/frontend/src/app)
+- [Step 7 shared wizard contract](https://github.com/funfordima/kids-books/blob/development/packages/shared/src/index.ts)
 - [Project state](https://github.com/funfordima/kids-books/blob/development/docs/PROJECT_STATE.md)
