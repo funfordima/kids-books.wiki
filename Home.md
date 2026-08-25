@@ -4,13 +4,13 @@ Durable project memory for [funfordima/kids-books](https://github.com/funfordima
 
 ## Current As Of 2026-08-25
 
-**Step 9 - secure PDF export is integrated into `development`.**
+**Step 10 - public template publication is integrated into `development`.**
 
-[PR #85](https://github.com/funfordima/kids-books/pull/85) merged at [`aa35e0a`](https://github.com/funfordima/kids-books/commit/aa35e0abd9a6b8502490bcea4cd3eecabfc92129). Reviewed implementation head [`e4ed31e`](https://github.com/funfordima/kids-books/commit/e4ed31ea8c3e018a6a9265829abbecc2b89d183d) adds backend-owned PDF export and download routes, Step 8 entitlement gating, ready-book snapshot validation, deterministic content/layout versions, duplicate-render avoidance, render-lease-fenced stale/failed retry recovery, hardened Puppeteer/Chromium rendering, private lease-specific PDF storage metadata, short-lived signed downloads, image asset bounds, and a pinned non-root backend PDF renderer runtime.
+[PR #87](https://github.com/funfordima/kids-books/pull/87) merged at [`f131ef3`](https://github.com/funfordima/kids-books/commit/f131ef3a59ab19c8a701ffedaf77a8f91c135b29). Reviewed implementation head [`4da9ea2`](https://github.com/funfordima/kids-books/commit/4da9ea2883287e51e0a1391528de3aa7bc73ed8a) adds backend-owned public template publication for ready private books through the versioned `template-publication-v1` pipeline. Publication is system-only, fail-closed, privacy-scanned before moderation, fingerprinted with normalized metadata, checked against active public templates with semantic threshold `0.90`, protected by a transaction-scoped final recheck, and recorded through sanitized immutable audits.
 
-Evidence: [parent #9](https://github.com/funfordima/kids-books/issues/9), [Developer #54](https://github.com/funfordima/kids-books/issues/54#issuecomment-5400626860), [Tester PASS #55](https://github.com/funfordima/kids-books/issues/55#issuecomment-5400660482), [CodeReviewer #56](https://github.com/funfordima/kids-books/issues/56), [WikiCurator #57](https://github.com/funfordima/kids-books/issues/57), and [dependency tracker #86](https://github.com/funfordima/kids-books/issues/86).
+Evidence: [parent #10](https://github.com/funfordima/kids-books/issues/10), [Developer #58](https://github.com/funfordima/kids-books/issues/58), [Tester PASS #59](https://github.com/funfordima/kids-books/issues/59#issuecomment-5408840217), [CodeReviewer evidence #60](https://github.com/funfordima/kids-books/issues/60#issuecomment-5408877377), [integration evidence](https://github.com/funfordima/kids-books/issues/10#issuecomment-5408933984), [WikiCurator #61](https://github.com/funfordima/kids-books/issues/61), and [dependency tracker #86](https://github.com/funfordima/kids-books/issues/86).
 
-Step 10 is the next implementation dependency. Eligibility and live status remain governed by the board and Orchestrator.
+Step 11 is the next implementation dependency. Eligibility and live status remain governed by the board and Orchestrator.
 
 ## Pages
 

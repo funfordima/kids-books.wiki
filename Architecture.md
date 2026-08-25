@@ -115,6 +115,22 @@ Step 9 was integrated through [PR #85](https://github.com/funfordima/kids-books/
 | Runtime | `infra/docker/backend-pdf-runtime.Dockerfile` pins `node:22.23.1-bookworm-slim`, Debian Chromium `151.0.7922.173-1~deb12u1`, and `PDF_EXPORT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium`. The image runs as the unprivileged `node` user by default so Chromium sandboxing can remain enabled. `.dockerignore` excludes `.env`, `.git`, dependencies, and generated output from Docker build context. |
 | Scope boundary | Step 9 does not add AI regeneration, public sharing, reader redesign, production S3 adapter wiring, deployment, or billing behavior beyond entitlement checks. |
 
+## Public Template Publication Architecture
+
+Step 10 was integrated through [PR #87](https://github.com/funfordima/kids-books/pull/87) at [`f131ef3`](https://github.com/funfordima/kids-books/commit/f131ef3a59ab19c8a701ffedaf77a8f91c135b29). Reviewed head [`4da9ea2`](https://github.com/funfordima/kids-books/commit/4da9ea2883287e51e0a1391528de3aa7bc73ed8a) adds the backend-owned public template publication workflow.
+
+| Area | Decision |
+|---|---|
+| Pipeline ownership | Only a system actor can run `template-publication-v1` against a ready private source book. Parent-facing APIs cannot publish or override publication fields. |
+| Candidate safety | Generalized candidates are schema-validated, scanned for direct identifiers and source-specific details, and moderated before fingerprinting or publication. Malformed, privacy-hit, flagged, unavailable, or unknown moderation results fail closed to non-public decisions. |
+| Fingerprint v1 | Public-template uniqueness starts from canonical normalized metadata under `fingerprintVersion=v1`, using stable ordering, lowercase/trim/collapsed whitespace, sorted sets, normalized archetypes/objectives/plot keys, and no IDs, prose, prompts, vectors, names, source text, or audit data. |
+| Semantic v1 | A provider-independent semantic signature port computes versioned signatures and compares every active public catalog template at cosine threshold `0.90`. Missing/stale catalog signatures, provider failures, invalid dimensions, NaN scores, or version mismatches block auto-publication. |
+| Decision rule | Acceptance requires no fingerprint collision and all semantic scores below `0.90`. Fingerprint collision plus high similarity is duplicate rejection; either signal alone is review-required rejection; safety and technical uncertainty receive specific non-public reasons. |
+| Race safety | The Prisma repository uses a transaction-scoped PostgreSQL advisory lock for the final source/version idempotency check, active-catalog recheck, decision recomputation, accepted-template create, and immutable audit write. |
+| Audit privacy | `template_publication_audits` stores internal IDs, actor type/ID, pipeline/fingerprint/semantic/moderation versions, booleans/counts, threshold/max score/matched public IDs, reason codes, timestamps, and retry lineage only. It does not store source ideas, names, public prose, prompts, provider responses, or raw vectors. |
+| Admin boundary | Admins may disable accepted public templates through an authenticated boundary, but cannot force-publish a candidate that failed privacy, moderation, uniqueness, or catalog-readiness checks. |
+| Scope boundary | Step 10 does not add frontend catalog expansion, manual review UI, recommendation/ranking, provider/model changes beyond existing ports, vector database infrastructure, billing/PDF changes, or deployment. |
+
 ## Sources
 
 - [Step 4 story #4](https://github.com/funfordima/kids-books/issues/4)
@@ -141,5 +157,11 @@ Step 9 was integrated through [PR #85](https://github.com/funfordima/kids-books/
 - [Step 9 PDF source](https://github.com/funfordima/kids-books/tree/development/apps/backend/src/pdf-exports)
 - [Step 9 runtime Dockerfile](https://github.com/funfordima/kids-books/blob/development/infra/docker/backend-pdf-runtime.Dockerfile)
 - [Step 9 project state](https://github.com/funfordima/kids-books/blob/development/docs/PROJECT_STATE.md)
+- [Step 10 story #10](https://github.com/funfordima/kids-books/issues/10)
+- [Step 10 PR #87](https://github.com/funfordima/kids-books/pull/87)
+- [Step 10 template source](https://github.com/funfordima/kids-books/tree/development/apps/backend/src/templates)
+- [Step 10 schema](https://github.com/funfordima/kids-books/blob/development/apps/backend/prisma/schema.prisma)
+- [Step 10 migration](https://github.com/funfordima/kids-books/blob/development/apps/backend/prisma/migrations/20260825090000_template_publication/migration.sql)
+- [Step 10 project state](https://github.com/funfordima/kids-books/blob/development/docs/PROJECT_STATE.md)
 - [Dependency security tracker #86](https://github.com/funfordima/kids-books/issues/86)
 - [Project state](https://github.com/funfordima/kids-books/blob/development/docs/PROJECT_STATE.md)

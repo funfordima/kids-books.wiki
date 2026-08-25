@@ -87,6 +87,19 @@ The merged scope contains Stripe billing config, hosted checkout creation, $9.99
 
 The merged scope contains authenticated PDF export/download APIs, Step 8 entitlement enforcement, ready-book snapshot validation, deterministic content/layout versions, private export metadata, duplicate-render avoidance, render-lease-fenced stale pending and failed retry recovery, escaped semantic print HTML, owner/book-scoped image asset loading, PNG/JPEG/WebP dimension bounds, hardened Puppeteer/Chromium rendering, render concurrency limiting, private signed downloads, pinned non-root PDF runtime Dockerfile, `.dockerignore` secret protection, fake/local tests, and opt-in real Chromium PDF inspection tests. It does not contain public-template publication, reader redesign, public sharing, deployment, production S3 adapter wiring, or changes to AI generation.
 
+## Step 10 - Privacy-Safe Globally Unique Public Templates
+
+**Integrated on 2026-08-25:** [PR #87](https://github.com/funfordima/kids-books/pull/87) merged into `development` at [`f131ef3`](https://github.com/funfordima/kids-books/commit/f131ef3a59ab19c8a701ffedaf77a8f91c135b29). Exact reviewed head: [`4da9ea2`](https://github.com/funfordima/kids-books/commit/4da9ea2883287e51e0a1391528de3aa7bc73ed8a).
+
+- Parent story: [#10](https://github.com/funfordima/kids-books/issues/10).
+- Developer: [#58](https://github.com/funfordima/kids-books/issues/58) - Done after template publication implementation and reviewer-requested hardening.
+- Tester: [#59 PASS](https://github.com/funfordima/kids-books/issues/59#issuecomment-5408840217) - Done for `4da9ea2`; root lint/typecheck/build gates passed, targeted backend template tests passed 21 tests, and the known #86 production audit finding remained three high and zero critical.
+- CodeReviewer: [#60 APPROVE evidence](https://github.com/funfordima/kids-books/issues/60#issuecomment-5408877377) - Done for `4da9ea2`; GitHub refused formal PR approval because the available authenticated account authored the PR, so approval evidence was recorded on the role subtask and PR comment.
+- WikiCurator: [#61](https://github.com/funfordima/kids-books/issues/61) - this wiki revision records the Step 10 architecture, decisions, and phase progress.
+- Dependency security: [#86](https://github.com/funfordima/kids-books/issues/86) continues to track the Prisma -> `@prisma/config` -> `deepmerge-ts` production audit finding; Step 10 did not introduce a safe forward remediation.
+
+The merged scope contains versioned template publication contracts, deterministic generalization and privacy scanning, moderation-before-publication, canonical metadata fingerprinting, semantic signature/threshold scanning at `0.90`, conservative accept/duplicate/review/hold decisions, transaction-locked final catalog rechecks, source/version idempotency, sanitized immutable audits, public template read endpoints, and admin-only disable behavior. It does not contain frontend expansion, manual review UI, recommendation/ranking, provider/model changes beyond existing ports, vector database infrastructure, billing/PDF changes, production deployment, or any parent/admin bypass for failed safety checks.
+
 ## Next Update Trigger
 
-Update this page after Step 10 integration, a material architecture/governance change, or any further dependency-security decision.
+Update this page after Step 11 integration, a material architecture/governance change, or any further dependency-security decision.

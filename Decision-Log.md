@@ -1,5 +1,21 @@
 # Decision Log
 
+## 2026-08-25 - Keep Public Template Publication System-Owned And Fail-Closed
+
+**Decision:** Step 10 publishes public templates only through the backend `template-publication-v1` system workflow. Candidates must pass schema validation, deterministic privacy scanning, moderation, fingerprint uniqueness, semantic uniqueness below `0.90`, and final transaction-scoped catalog rechecks before any public template is created. Parents cannot invoke publication or override public fields, and admins can disable accepted templates but cannot force-publish failed candidates.
+
+**Rationale:** Parent-authored ideas can improve the catalog only if personalized details never leak and uncertain duplicate/safety cases stay private. A single backend-owned pipeline keeps publication policy deterministic, auditable, and independent from client-controlled flags or thresholds.
+
+**Sources:** [story #10](https://github.com/funfordima/kids-books/issues/10), [PR #87](https://github.com/funfordima/kids-books/pull/87), [reviewed head](https://github.com/funfordima/kids-books/commit/4da9ea2883287e51e0a1391528de3aa7bc73ed8a), [merge commit](https://github.com/funfordima/kids-books/commit/f131ef3a59ab19c8a701ffedaf77a8f91c135b29), [Tester PASS](https://github.com/funfordima/kids-books/issues/59#issuecomment-5408840217), [Reviewer evidence](https://github.com/funfordima/kids-books/issues/60#issuecomment-5408877377), and [project state](https://github.com/funfordima/kids-books/blob/development/docs/PROJECT_STATE.md).
+
+## 2026-08-25 - Version Template Publication Fingerprints, Semantics, And Audits
+
+**Decision:** Step 10 records `pipelineVersion=template-publication-v1`, `fingerprintVersion=v1`, semantic version/model/threshold, moderation version, and sanitized reason codes in immutable publication audits. Accepted publication is fenced by a unique source-book/pipeline decision claim plus a transaction-scoped PostgreSQL advisory lock for final idempotency and catalog-readiness checks.
+
+**Rationale:** Future algorithm, model, or threshold changes must be traceable and cannot silently mix catalog versions. Versioned audit metadata lets future contributors explain why a candidate was accepted, rejected, or held without storing source prose, names, raw vectors, prompts, provider responses, or child/family details.
+
+**Sources:** [story #10](https://github.com/funfordima/kids-books/issues/10), [PR #87](https://github.com/funfordima/kids-books/pull/87), [template migration](https://github.com/funfordima/kids-books/blob/development/apps/backend/prisma/migrations/20260825090000_template_publication/migration.sql), [template source](https://github.com/funfordima/kids-books/tree/development/apps/backend/src/templates), and [integration evidence](https://github.com/funfordima/kids-books/issues/10#issuecomment-5408933984).
+
 ## 2026-08-25 - Fence PDF Export Retries With Render Leases
 
 **Decision:** Step 9 PDF export claims now carry a per-render UUID lease. Failed and stale pending retries must acquire work through conditional status/time/lease updates; READY and FAILED transitions require the current lease, and uploaded object keys include the lease so a late stale worker cannot overwrite another worker's completed PDF bytes or checksum.
