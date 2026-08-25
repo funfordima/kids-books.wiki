@@ -102,7 +102,7 @@ Step 8 was integrated through [PR #84](https://github.com/funfordima/kids-books/
 
 ## PDF Export Architecture
 
-Step 9 is implemented on [PR #85](https://github.com/funfordima/kids-books/pull/85) at candidate head [`e4ed31e`](https://github.com/funfordima/kids-books/commit/e4ed31ea8c3e018a6a9265829abbecc2b89d183d). It adds backend-owned secure PDF export for ready books.
+Step 9 was integrated through [PR #85](https://github.com/funfordima/kids-books/pull/85) at [`aa35e0a`](https://github.com/funfordima/kids-books/commit/aa35e0abd9a6b8502490bcea4cd3eecabfc92129). Reviewed head [`e4ed31e`](https://github.com/funfordima/kids-books/commit/e4ed31ea8c3e018a6a9265829abbecc2b89d183d) adds backend-owned secure PDF export for ready books.
 
 | Area | Decision |
 |---|---|
@@ -138,8 +138,8 @@ Step 9 is implemented on [PR #85](https://github.com/funfordima/kids-books/pull/
 - [Step 8 billing frontend](https://github.com/funfordima/kids-books/tree/development/apps/frontend/src/app/billing)
 - [Step 9 story #9](https://github.com/funfordima/kids-books/issues/9)
 - [Step 9 PR #85](https://github.com/funfordima/kids-books/pull/85)
-- [Step 9 PDF source](https://github.com/funfordima/kids-books/tree/feature/9-pdf-export/apps/backend/src/pdf-exports)
-- [Step 9 runtime Dockerfile](https://github.com/funfordima/kids-books/blob/feature/9-pdf-export/infra/docker/backend-pdf-runtime.Dockerfile)
-- [Step 9 project state](https://github.com/funfordima/kids-books/blob/feature/9-pdf-export/docs/PROJECT_STATE.md)
+- [Step 9 PDF source](https://github.com/funfordima/kids-books/tree/development/apps/backend/src/pdf-exports)
+- [Step 9 runtime Dockerfile](https://github.com/funfordima/kids-books/blob/development/infra/docker/backend-pdf-runtime.Dockerfile)
+- [Step 9 project state](https://github.com/funfordima/kids-books/blob/development/docs/PROJECT_STATE.md)
 - [Dependency security tracker #86](https://github.com/funfordima/kids-books/issues/86)
 - [Project state](https://github.com/funfordima/kids-books/blob/development/docs/PROJECT_STATE.md)

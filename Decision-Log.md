@@ -6,7 +6,7 @@
 
 **Rationale:** Stale retry recovery is necessary for crash-left `PENDING` rows, but it must not let old and new renderers clobber each other. Lease fencing keeps retries safe across backend processes and preserves the private export metadata contract.
 
-**Sources:** [story #9](https://github.com/funfordima/kids-books/issues/9), [PR #85](https://github.com/funfordima/kids-books/pull/85), [CodeReviewer #56](https://github.com/funfordima/kids-books/issues/56), and [project state](https://github.com/funfordima/kids-books/blob/feature/9-pdf-export/docs/PROJECT_STATE.md).
+**Sources:** [story #9](https://github.com/funfordima/kids-books/issues/9), [PR #85](https://github.com/funfordima/kids-books/pull/85), [CodeReviewer #56](https://github.com/funfordima/kids-books/issues/56), and [project state](https://github.com/funfordima/kids-books/blob/development/docs/PROJECT_STATE.md).
 
 ## 2026-08-25 - Track Prisma Deepmerge Audit Finding Separately
 
@@ -14,7 +14,7 @@
 
 **Rationale:** `npm audit --omit=dev --json` reports three high and zero critical findings, while npm's fix path is a semver-major downgrade to Prisma 6.12.0 from the current Prisma 7.9.1 line. Downgrading the ORM to clear a transitive advisory would create higher implementation and compatibility risk than tracking the upstream remediation.
 
-**Sources:** [tracker #86](https://github.com/funfordima/kids-books/issues/86), [PR #85](https://github.com/funfordima/kids-books/pull/85), and [project state](https://github.com/funfordima/kids-books/blob/feature/9-pdf-export/docs/PROJECT_STATE.md).
+**Sources:** [tracker #86](https://github.com/funfordima/kids-books/issues/86), [PR #85](https://github.com/funfordima/kids-books/pull/85), and [project state](https://github.com/funfordima/kids-books/blob/development/docs/PROJECT_STATE.md).
 
 ## 2026-08-12 - Use Configurable Current OpenAI Defaults
 
