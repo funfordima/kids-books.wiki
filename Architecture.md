@@ -100,6 +100,21 @@ Step 8 was integrated through [PR #84](https://github.com/funfordima/kids-books/
 | Entitlement gating | Book creation calls backend billing entitlement checks and fails closed unless the latest local subscription state is active or trialing and unexpired. Frontend success redirects only display backend verification results; redirects do not grant access. |
 | Scope boundary | Refunds, proration, customer portal, multiple plans, production Stripe account or Price creation, deployment, and live payment verification remain later work. |
 
+## PDF Export Architecture
+
+Step 9 is implemented on [PR #85](https://github.com/funfordima/kids-books/pull/85) at candidate head [`e4ed31e`](https://github.com/funfordima/kids-books/commit/e4ed31ea8c3e018a6a9265829abbecc2b89d183d). It adds backend-owned secure PDF export for ready books.
+
+| Area | Decision |
+|---|---|
+| Access control | Export creation and download both require authenticated parent context and Step 8 entitlement checks. Download requests recheck owner/book/export scope before issuing a signed URL. |
+| Snapshot integrity | The backend loads a ready-book snapshot, validates a nonempty contiguous page sequence, computes a deterministic SHA-256 content version, and pairs it with `pdf-layout-v1` for cache identity. |
+| Idempotency | `(bookId, contentVersion, layoutVersion)` is unique in Prisma. Existing ready exports are reused, fresh pending exports fail closed as in-progress, and failed or stale pending records retry only through conditional status/time/lease-claim updates. READY and FAILED transitions require the current render lease. |
+| Rendering | HTML is built server-side from escaped book/page content. The Puppeteer renderer disables JavaScript, intercepts requests, aborts external requests, bounds render/PDF time, enforces print CSS sizing, supports configured Chromium executable paths, and cleans up browser resources. |
+| Resource bounds | PDF export enforces maximum pages, bytes, render concurrency, stale-pending age, and PNG/JPEG/WebP width/height/pixel limits before Chromium decodes image assets. Missing or unavailable images use deterministic placeholders. |
+| Storage | PDFs are stored as private lease-specific objects under validated owner/book/version keys. Including the render lease in the object key prevents stale workers from overwriting another worker's completed PDF bytes/checksum. Metadata stores bucket/key, SHA-256, byte size, content type, and attachment disposition; raw PDF binaries and public URLs are not stored in the database. |
+| Runtime | `infra/docker/backend-pdf-runtime.Dockerfile` pins `node:22.23.1-bookworm-slim`, Debian Chromium `151.0.7922.173-1~deb12u1`, and `PDF_EXPORT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium`. The image runs as the unprivileged `node` user by default so Chromium sandboxing can remain enabled. `.dockerignore` excludes `.env`, `.git`, dependencies, and generated output from Docker build context. |
+| Scope boundary | Step 9 does not add AI regeneration, public sharing, reader redesign, production S3 adapter wiring, deployment, or billing behavior beyond entitlement checks. |
+
 ## Sources
 
 - [Step 4 story #4](https://github.com/funfordima/kids-books/issues/4)
@@ -121,4 +136,10 @@ Step 8 was integrated through [PR #84](https://github.com/funfordima/kids-books/
 - [Step 8 PR #84](https://github.com/funfordima/kids-books/pull/84)
 - [Step 8 billing source](https://github.com/funfordima/kids-books/tree/development/apps/backend/src/billing)
 - [Step 8 billing frontend](https://github.com/funfordima/kids-books/tree/development/apps/frontend/src/app/billing)
+- [Step 9 story #9](https://github.com/funfordima/kids-books/issues/9)
+- [Step 9 PR #85](https://github.com/funfordima/kids-books/pull/85)
+- [Step 9 PDF source](https://github.com/funfordima/kids-books/tree/feature/9-pdf-export/apps/backend/src/pdf-exports)
+- [Step 9 runtime Dockerfile](https://github.com/funfordima/kids-books/blob/feature/9-pdf-export/infra/docker/backend-pdf-runtime.Dockerfile)
+- [Step 9 project state](https://github.com/funfordima/kids-books/blob/feature/9-pdf-export/docs/PROJECT_STATE.md)
+- [Dependency security tracker #86](https://github.com/funfordima/kids-books/issues/86)
 - [Project state](https://github.com/funfordima/kids-books/blob/development/docs/PROJECT_STATE.md)

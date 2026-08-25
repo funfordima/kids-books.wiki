@@ -74,6 +74,19 @@ The merged scope contains public landing/pricing/templates/login/callback bounda
 
 The merged scope contains Stripe billing config, hosted checkout creation, $9.99 monthly Price validation, one-time seven-day trial eligibility, billing APIs, webhook signature verification with raw request bodies, minimal webhook receipts, duplicate and retry handling, current-provider subscription reconciliation, stale event protection, Prisma subscription/webhook metadata, backend entitlement gating before book generation, frontend billing success/cancel routes, tests, and project-state docs. It does not contain refunds, proration, customer portal, multiple plans, production Stripe account or Price creation, deployment, PDF export, public-template publication, or live payment verification.
 
+## Step 9 - Secure PDF Export
+
+**Candidate on 2026-08-25:** [PR #85](https://github.com/funfordima/kids-books/pull/85) targets `development`; live candidate head remains on the PR.
+
+- Parent story: [#9](https://github.com/funfordima/kids-books/issues/9).
+- Developer: [#54 COMPLETE](https://github.com/funfordima/kids-books/issues/54#issuecomment-5400626860) - Done after real Puppeteer wiring, pinned runtime work, and reviewer-requested hardening.
+- Tester: [#55 PASS](https://github.com/funfordima/kids-books/issues/55#issuecomment-5400660482) - Done for the Step 9 branch; sanitized Docker gates and real Chromium integration evidence were recorded on the subtask.
+- CodeReviewer: [#56](https://github.com/funfordima/kids-books/issues/56) - requested render-lease fencing and non-root runtime hardening; final re-review pending after fixes.
+- WikiCurator: [#57](https://github.com/funfordima/kids-books/issues/57) - this wiki revision records the Step 9 architecture and progress state.
+- Dependency security: [#86](https://github.com/funfordima/kids-books/issues/86) tracks the current production audit finding through Prisma -> `@prisma/config` -> `deepmerge-ts`; npm reports no safe forward fix at this time.
+
+The candidate scope contains authenticated PDF export/download APIs, Step 8 entitlement enforcement, ready-book snapshot validation, deterministic content/layout versions, private export metadata, duplicate-render avoidance, render-lease-fenced stale pending and failed retry recovery, escaped semantic print HTML, owner/book-scoped image asset loading, PNG/JPEG/WebP dimension bounds, hardened Puppeteer/Chromium rendering, render concurrency limiting, private signed downloads, pinned non-root PDF runtime Dockerfile, `.dockerignore` secret protection, fake/local tests, and opt-in real Chromium PDF inspection tests. It does not contain public-template publication, reader redesign, public sharing, deployment, production S3 adapter wiring, or changes to AI generation.
+
 ## Next Update Trigger
 
-Update this page after Step 9 integration, a material architecture/governance change, or any further dependency-security decision.
+Update this page after Step 9 merges into `development`, after Step 10 integration, a material architecture/governance change, or any further dependency-security decision.

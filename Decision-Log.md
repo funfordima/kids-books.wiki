@@ -1,5 +1,21 @@
 # Decision Log
 
+## 2026-08-25 - Fence PDF Export Retries With Render Leases
+
+**Decision:** Step 9 PDF export claims now carry a per-render UUID lease. Failed and stale pending retries must acquire work through conditional status/time/lease updates; READY and FAILED transitions require the current lease, and uploaded object keys include the lease so a late stale worker cannot overwrite another worker's completed PDF bytes or checksum.
+
+**Rationale:** Stale retry recovery is necessary for crash-left `PENDING` rows, but it must not let old and new renderers clobber each other. Lease fencing keeps retries safe across backend processes and preserves the private export metadata contract.
+
+**Sources:** [story #9](https://github.com/funfordima/kids-books/issues/9), [PR #85](https://github.com/funfordima/kids-books/pull/85), [CodeReviewer #56](https://github.com/funfordima/kids-books/issues/56), and [project state](https://github.com/funfordima/kids-books/blob/feature/9-pdf-export/docs/PROJECT_STATE.md).
+
+## 2026-08-25 - Track Prisma Deepmerge Audit Finding Separately
+
+**Decision:** Step 9 records the current production audit finding through Prisma -> `@prisma/config` -> `deepmerge-ts` in [tracker #86](https://github.com/funfordima/kids-books/issues/86) instead of applying npm's unsafe suggested remediation.
+
+**Rationale:** `npm audit --omit=dev --json` reports three high and zero critical findings, while npm's fix path is a semver-major downgrade to Prisma 6.12.0 from the current Prisma 7.9.1 line. Downgrading the ORM to clear a transitive advisory would create higher implementation and compatibility risk than tracking the upstream remediation.
+
+**Sources:** [tracker #86](https://github.com/funfordima/kids-books/issues/86), [PR #85](https://github.com/funfordima/kids-books/pull/85), and [project state](https://github.com/funfordima/kids-books/blob/feature/9-pdf-export/docs/PROJECT_STATE.md).
+
 ## 2026-08-12 - Use Configurable Current OpenAI Defaults
 
 **Decision:** Step 6 supersedes fixed GPT-4o/DALL-E 3 planning assumptions and the stale Step 6 issue literals `gpt-5.6-terra` / `gpt-image-2`. Runtime behavior flows through typed provider ports and server-only environment config. Current defaults are `OPENAI_TEXT_MODEL=gpt-5.1`, `OPENAI_IMAGE_MODEL=gpt-image-1`, and `OPENAI_MODERATION_MODEL=omni-moderation-latest`.

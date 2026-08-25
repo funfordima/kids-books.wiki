@@ -2,15 +2,15 @@
 
 Durable project memory for [funfordima/kids-books](https://github.com/funfordima/kids-books). The [DarkFactory SDLC board](https://github.com/users/funfordima/projects/2) remains the source of truth for live work status; this wiki summarizes architecture, decisions, and operating lessons.
 
-## Current As Of 2026-08-12
+## Current As Of 2026-08-25
 
-**Step 8 - secure Stripe subscription synchronization is integrated into `development`.**
+**Step 9 - secure PDF export is implemented on PR #85 and awaiting final integration gates.**
 
-[PR #84](https://github.com/funfordima/kids-books/pull/84) merged at [`2ec79bc`](https://github.com/funfordima/kids-books/commit/2ec79bcd3af27d208010c8717d19b61df9e8b8bc). Reviewed implementation head [`8ef2ddf`](https://github.com/funfordima/kids-books/commit/8ef2ddf113e7bbcf00929b417f09e6c50d17900d) adds backend-owned Stripe Checkout, $9.99 monthly subscription validation, one-time trial eligibility, raw-body webhook signature verification, unique webhook receipts, duplicate/retry handling, stale event protection, backend entitlement gating before book generation, and frontend billing routes that never grant access from a redirect alone.
+[PR #85](https://github.com/funfordima/kids-books/pull/85) adds backend-owned PDF export and download routes, Step 8 entitlement gating, ready-book snapshot validation, deterministic content/layout versions, duplicate-render avoidance, render-lease-fenced stale/failed retry recovery, hardened Puppeteer/Chromium rendering, private lease-specific PDF storage metadata, short-lived signed downloads, image asset bounds, and a pinned non-root backend PDF renderer runtime.
 
-Evidence: [parent #8](https://github.com/funfordima/kids-books/issues/8), [Developer #50](https://github.com/funfordima/kids-books/issues/50#issuecomment-5269820660), [Tester PASS #51](https://github.com/funfordima/kids-books/issues/51#issuecomment-5269823011), [CodeReviewer APPROVE #52](https://github.com/funfordima/kids-books/issues/52#issuecomment-5269836554), and [WikiCurator #53](https://github.com/funfordima/kids-books/issues/53).
+Evidence: [parent #9](https://github.com/funfordima/kids-books/issues/9), [Developer #54](https://github.com/funfordima/kids-books/issues/54#issuecomment-5400626860), [Tester PASS #55](https://github.com/funfordima/kids-books/issues/55#issuecomment-5400660482), [CodeReviewer #56](https://github.com/funfordima/kids-books/issues/56), [WikiCurator #57](https://github.com/funfordima/kids-books/issues/57), and [dependency tracker #86](https://github.com/funfordima/kids-books/issues/86).
 
-Step 9 is the next implementation dependency. Eligibility and live status remain governed by the board and Orchestrator.
+Step 10 is blocked until Step 9 is merged into `development`. Eligibility and live status remain governed by the board and Orchestrator.
 
 ## Pages
 
