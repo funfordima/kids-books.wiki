@@ -122,16 +122,35 @@ Open follow-ups, none resolved:
 - Billing, pre-existing and now reachable: checkout-session verification does not return 404 to a non-owner, and a Stripe 401 passes through so `/billing/success` asks a signed-in parent to sign in.
 - Root `npx tsc --noEmit` reports 7 `ProcessEnv` errors that already existed on `development`; it is not one of the gate commands.
 
+## Gap Story #90 - Book Persistence, Owned Reads And Job Status
+
+**Integrated on 2026-12-20:** [PR #111](https://github.com/funfordima/kids-books/pull/111) merged into `development` at [`3c2d9a6`](https://github.com/funfordima/kids-books/commit/3c2d9a6e26ad97793aa4d374e699913d47b41a2e). Exact reviewed head: [`038726e`](https://github.com/funfordima/kids-books/commit/038726ee940701e0b3fedc0a64aa7527e4ad7dc5).
+
+- Parent story: [#90](https://github.com/funfordima/kids-books/issues/90).
+- Developer: [#97](https://github.com/funfordima/kids-books/issues/97).
+- Tester: [#98 PASS](https://github.com/funfordima/kids-books/issues/98#issuecomment-7885692819) - AC-1 to AC-7 pass, checked against PostgreSQL 16 and Redis 8; backend coverage was 84.83% lines and 74.67% branches.
+- CodeReviewer: [#99 APPROVE](https://github.com/funfordima/kids-books/issues/99#issuecomment-7885720107) - no blocking findings.
+- WikiCurator: [#100](https://github.com/funfordima/kids-books/issues/100) - this wiki revision.
+
+The merged scope stores and queues book requests (`POST /books`), adds owned library, detail and job-status reads, and a fail-fast book queue. It does not run a worker, so books stay `queued`, and adds no reader UI, deletion, retry or pagination.
+
+Open follow-ups, none resolved:
+
+- `ACTIVE` subscriber with a past `trialEndsAt` gets 403; needs a P0 fix before release; no GitHub issue filed yet.
+- Redis passwords with special characters fail.
+- No generation limit on `POST /books`.
+- For #91: skip `FAILED` books, move `Job.status` and `Book.status`, moderate the stored config.
+- Also track: library pagination, name retention, a null byte returning 503, and 22 production `npm audit` findings reported by the Tester (not introduced by this story).
+
 ## Remaining Gap Stories And Release Dependencies
 
 | Story | Scope | State at this revision |
 |---|---|---|
-| [#90](https://github.com/funfordima/kids-books/issues/90) | Book persistence, owned books and job status | Open |
 | [#91](https://github.com/funfordima/kids-books/issues/91) | Generation worker, private image and PDF storage | Open |
 | [#92](https://github.com/funfordima/kids-books/issues/92) | Web reader, library, PDF download | Open |
-| [#11](https://github.com/funfordima/kids-books/issues/11) | Step 11 packaging | Waiting on #90-#92; has the session-secret precondition |
+| [#11](https://github.com/funfordima/kids-books/issues/11) | Step 11 packaging | Waiting on #91-#92; has the session-secret precondition |
 | [#12](https://github.com/funfordima/kids-books/issues/12) | Step 12 QA gates | Depends on #11 |
 
 ## Next Update Trigger
 
-Update this page after integration of #90, #91, #92, or Step 11, a material architecture/governance change, or any further dependency-security decision.
+Update this page after integration of #91, #92, or Step 11, a material architecture/governance change, or any further dependency-security decision.

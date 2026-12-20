@@ -164,6 +164,58 @@ The frontend and API are to be served from **one public origin through a reverse
 
 **The public `AUTH_SESSION_SECRET` placeholder in `infra/docker/.env.example` is accepted at startup.** The repository is public, so anyone could forge a session, including an admin one, against an instance started with a copied example file. Startup must reject the placeholder, or the example value must be left empty, before any deployment ([#11 precondition](https://github.com/funfordima/kids-books/issues/11#issuecomment-7883511243)). Other open items are listed in the [[Decision Log]] and [[SDLC Progress]].
 
+## Book Requests, Owned Reads And Job Status
+
+Story [#90](https://github.com/funfordima/kids-books/issues/90) was integrated through [PR #111](https://github.com/funfordima/kids-books/pull/111) at [`3c2d9a6`](https://github.com/funfordima/kids-books/commit/3c2d9a6e26ad97793aa4d374e699913d47b41a2e). Reviewed head [`038726e`](https://github.com/funfordima/kids-books/commit/038726ee940701e0b3fedc0a64aa7527e4ad7dc5). No schema change or migration.
+
+### Request lifecycle
+
+1. The wizard calls `POST /books` (previously `/generation/books`, which did not exist).
+2. The API checks the session and entitlement, then validates the body with the shared wizard schema; unknown fields are rejected.
+3. It stores a `DRAFT` book owned by the parent together with a `QUEUED` book-generation job. The full wizard config, including child and character names, is kept in `Book.config` for the worker.
+4. It enqueues an identifier-only payload on `generation.book`, records the queue job id and returns `{ bookId, status: "queued" }`.
+
+The queue fails fast: without `REDIS_URL` the request returns 503 and stores nothing; if enqueueing does not succeed within 3 seconds, the book and job are marked failed (`QUEUE_UNAVAILABLE`) and the request returns 503. A job the queue never confirmed reads as failed after 30 seconds. An invalid `REDIS_URL` stops startup.
+
+### API contract
+
+| Route | Returns | Access |
+|---|---|---|
+| `POST /books` | 201 `{ bookId, status: "queued" }`; 400 invalid request; 503 queue or storage unavailable | Session and entitlement |
+| `GET /books` | The parent's books, newest first: `id`, `title` (placeholder `Untitled book`), `status` | Session and entitlement |
+| `GET /books/:bookId` | The list fields plus `pagesReady`, `totalPages` and `pages` (`pageNumber`, `text`, `imageState`) | Owner with entitlement |
+| `GET /jobs/:jobId` | `id`, `kind`, `status`, `attemptsMade`, `maxAttempts`, sanitized `errorCode` | Owner; no entitlement needed |
+
+A missing session gives 401 and a missing entitlement 403. Foreign, unknown and malformed ids give the same 404. `ARCHIVED` books are not returned. The list has no pagination.
+
+### Status mapping
+
+Defined in one place, [`books/book-status.ts`](https://github.com/funfordima/kids-books/blob/development/apps/backend/src/books/book-status.ts). Public statuses are `queued`, `generating`, `completed` and `failed`, and reads use stored state only.
+
+| Stored state | Public book status |
+|---|---|
+| Book `READY` | `completed` |
+| Book `FAILED`, no book job, job never confirmed, or job `FAILED`, `CANCELED` or `EXPIRED` | `failed` |
+| Book `DRAFT` with job `QUEUED` | `queued` |
+| Anything else | `generating` |
+
+### Requirements for the worker story (#91)
+
+- Move both `Job.status` and `Book.status`; reads never ask Redis.
+- Skip books already marked `FAILED`: a stalled Redis can accept a job late, and its removal is best effort.
+- The review also asks for moderation of the stored config, and for a generation rate limit before or with this story.
+
+### Known open issues
+
+| Issue | Effect |
+|---|---|
+| Billing: entitlement uses `trialEndsAt ?? currentPeriodEnd` | An `ACTIVE` subscriber with a past `trialEndsAt` gets 403 on create, list and detail. The Tester also found that sync stores `currentPeriodEnd` as null ([Tester reproduction](https://github.com/funfordima/kids-books/issues/98#issuecomment-7885624737)). Pre-existing; needs a fix before release; **no GitHub issue is filed yet**. |
+| Redis credentials are not percent-decoded | A password with special characters (for example `@` or `#`) makes every enqueue return 503, with no authentication hint in the log. |
+| No generation limit on `POST /books` | Cost exposure once a worker runs; limit not decided. |
+| No worker runs | Stored books stay `queued`. |
+| Name retention | How long names in `Book.config` are kept, and whether parents can delete them, is undecided. |
+| Null byte in `childName` | Returns 503 instead of 400; nothing is stored. |
+
 ## Sources
 
 - [Step 4 story #4](https://github.com/funfordima/kids-books/issues/4)
@@ -203,3 +255,8 @@ The frontend and API are to be served from **one public origin through a reverse
 - [Sign-in source](https://github.com/funfordima/kids-books/tree/development/apps/backend/src/auth)
 - [Origin check source](https://github.com/funfordima/kids-books/blob/development/apps/backend/src/common/origin-check.ts)
 - [Startup configuration check](https://github.com/funfordima/kids-books/blob/development/apps/backend/src/common/environment.ts)
+- [Story #90](https://github.com/funfordima/kids-books/issues/90)
+- [PR #111](https://github.com/funfordima/kids-books/pull/111)
+- [Books source](https://github.com/funfordima/kids-books/tree/development/apps/backend/src/books)
+- [#90 Tester PASS](https://github.com/funfordima/kids-books/issues/98#issuecomment-7885692819)
+- [#90 CodeReviewer APPROVE](https://github.com/funfordima/kids-books/issues/99#issuecomment-7885720107)

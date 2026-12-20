@@ -1,5 +1,23 @@
 # Decision Log
 
+## 2026-12-20 - Store Book Requests First And Fail Fast When The Queue Is Unavailable
+
+**Decision:** `POST /books` stores the book and job, then enqueues with a 3-second deadline. A failed enqueue marks both failed and returns 503. Without `REDIS_URL` nothing is stored. Queue payloads carry identifiers only; the wizard config, including names, stays in `Book.config`.
+
+**Consequences:** A request is never held while Redis reconnects, and a book is not shown as queued without a job. A stalled Redis can still accept a job late, so the worker must skip `FAILED` books.
+
+**Open:** No generation limit on `POST /books`, and no retention or deletion rule for stored names.
+
+**Sources:** [story #90](https://github.com/funfordima/kids-books/issues/90), [PR #111](https://github.com/funfordima/kids-books/pull/111), [merge commit](https://github.com/funfordima/kids-books/commit/3c2d9a6e26ad97793aa4d374e699913d47b41a2e), [Tester PASS](https://github.com/funfordima/kids-books/issues/98#issuecomment-7885692819), [CodeReviewer APPROVE](https://github.com/funfordima/kids-books/issues/99#issuecomment-7885720107), and [project state](https://github.com/funfordima/kids-books/blob/development/docs/PROJECT_STATE.md).
+
+## 2026-12-20 - Serve Book Status From Stored State Behind Entitlement
+
+**Decision:** Library, detail and job status read only the database, through one stored-to-public status mapping. The library list and book detail require entitlement; job status requires ownership only. Foreign, unknown and malformed ids return the same 404.
+
+**Consequences:** The worker must update `Job.status` and `Book.status`. The pre-existing billing defect (an `ACTIVE` subscriber with a past `trialEndsAt` is refused) now also blocks reading books; no GitHub issue is filed for it yet.
+
+**Sources:** [story #90](https://github.com/funfordima/kids-books/issues/90), [PR #111](https://github.com/funfordima/kids-books/pull/111), [merge commit](https://github.com/funfordima/kids-books/commit/3c2d9a6e26ad97793aa4d374e699913d47b41a2e), [Tester PASS](https://github.com/funfordima/kids-books/issues/98#issuecomment-7885692819), [CodeReviewer APPROVE](https://github.com/funfordima/kids-books/issues/99#issuecomment-7885720107), and [project state](https://github.com/funfordima/kids-books/blob/development/docs/PROJECT_STATE.md).
+
 ## 2026-12-20 - Use A 7-Day Stateless Session Without Server-Side Revocation
 
 **Decision:** Parent sessions are signed, stateless cookies that last 7 days. There is no server-side revocation.
