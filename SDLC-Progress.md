@@ -1,6 +1,6 @@
 # SDLC Progress
 
-The [GitHub Projects board](https://github.com/users/funfordima/projects/2) remains authoritative for live status. This page records durable integrated milestones and dependencies only.
+The [GitHub Projects board](https://github.com/users/funfordima/projects/1) remains authoritative for live status. This page records durable integrated milestones and dependencies only.
 
 ## Step 1 - Monorepo Bootstrap
 
@@ -100,6 +100,38 @@ The merged scope contains authenticated PDF export/download APIs, Step 8 entitle
 
 The merged scope contains versioned template publication contracts, deterministic generalization and privacy scanning, moderation-before-publication, canonical metadata fingerprinting, semantic signature/threshold scanning at `0.90`, conservative accept/duplicate/review/hold decisions, transaction-locked final catalog rechecks, source/version idempotency, sanitized immutable audits, public template read endpoints, and admin-only disable behavior. It does not contain frontend expansion, manual review UI, recommendation/ranking, provider/model changes beyond existing ports, vector database infrastructure, billing/PDF changes, production deployment, or any parent/admin bypass for failed safety checks.
 
+## Gap Story #89 - Google Sign-In And Parent Session
+
+**Integrated on 2026-12-20:** [PR #109](https://github.com/funfordima/kids-books/pull/109) merged into `development` at [`fa78e9b`](https://github.com/funfordima/kids-books/commit/fa78e9b2180c3a4a1cc2ffbc47595d244b11771b). Exact reviewed head: [`c13c647`](https://github.com/funfordima/kids-books/commit/c13c6476f415e65a2d03cd4aa0e4aa2dceab3497).
+
+- Parent story: [#89](https://github.com/funfordima/kids-books/issues/89).
+- Developer: [#93](https://github.com/funfordima/kids-books/issues/93).
+- Tester: [#94 PASS](https://github.com/funfordima/kids-books/issues/94#issuecomment-7883461137) - root gates passed; backend coverage was 83.29% lines and 72.24% branches.
+- CodeReviewer: [#95 APPROVE](https://github.com/funfordima/kids-books/issues/95#issuecomment-7883493911) - no blocking findings.
+- WikiCurator: [#96](https://github.com/funfordima/kids-books/issues/96) - this wiki revision.
+
+Not verified: real Google credentials, real Stripe, and a server PostgreSQL.
+
+Open follow-ups, none resolved:
+
+- Startup accepts the public `AUTH_SESSION_SECRET` placeholder; must be fixed before any deployment ([#11 precondition](https://github.com/funfordima/kids-books/issues/11#issuecomment-7883511243)).
+- No server-side session revocation; product decision pending.
+- Verified-email linking must be revisited before accounts without a Google subject can exist.
+- Auth hardening: no PKCE or OIDC nonce, no `__Host-` cookie prefix, no rate limit on `/auth/*`, no `Cache-Control: no-store` on `/auth/session`.
+- A returning parent whose new email belongs to another account cannot sign in, and sign-in failures log no diagnostic cause.
+- Billing, pre-existing and now reachable: checkout-session verification does not return 404 to a non-owner, and a Stripe 401 passes through so `/billing/success` asks a signed-in parent to sign in.
+- Root `npx tsc --noEmit` reports 7 `ProcessEnv` errors that already existed on `development`; it is not one of the gate commands.
+
+## Remaining Gap Stories And Release Dependencies
+
+| Story | Scope | State at this revision |
+|---|---|---|
+| [#90](https://github.com/funfordima/kids-books/issues/90) | Book persistence, owned books and job status | Open |
+| [#91](https://github.com/funfordima/kids-books/issues/91) | Generation worker, private image and PDF storage | Open |
+| [#92](https://github.com/funfordima/kids-books/issues/92) | Web reader, library, PDF download | Open |
+| [#11](https://github.com/funfordima/kids-books/issues/11) | Step 11 packaging | Waiting on #90-#92; has the session-secret precondition |
+| [#12](https://github.com/funfordima/kids-books/issues/12) | Step 12 QA gates | Depends on #11 |
+
 ## Next Update Trigger
 
-Update this page after Step 11 integration, a material architecture/governance change, or any further dependency-security decision.
+Update this page after integration of #90, #91, #92, or Step 11, a material architecture/governance change, or any further dependency-security decision.

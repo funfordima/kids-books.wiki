@@ -131,6 +131,39 @@ Step 10 was integrated through [PR #87](https://github.com/funfordima/kids-books
 | Admin boundary | Admins may disable accepted public templates through an authenticated boundary, but cannot force-publish a candidate that failed privacy, moderation, uniqueness, or catalog-readiness checks. |
 | Scope boundary | Step 10 does not add frontend catalog expansion, manual review UI, recommendation/ranking, provider/model changes beyond existing ports, vector database infrastructure, billing/PDF changes, or deployment. |
 
+## Sign-In And Parent Session Architecture
+
+Story [#89](https://github.com/funfordima/kids-books/issues/89) was integrated through [PR #109](https://github.com/funfordima/kids-books/pull/109) at [`fa78e9b`](https://github.com/funfordima/kids-books/commit/fa78e9b2180c3a4a1cc2ffbc47595d244b11771b). Reviewed head [`c13c647`](https://github.com/funfordima/kids-books/commit/c13c6476f415e65a2d03cd4aa0e4aa2dceab3497) adds Google sign-in, the parent session, and an API that starts from its built output.
+
+### Sign-in flow
+
+1. `GET /auth/google/start` sets a 10-minute `HttpOnly` state cookie and redirects to Google. The signed `state` carries the validated same-origin return path and a nonce that must match that cookie, so it only works in the browser that started sign-in.
+2. The callback requires a matching, unexpired `state` and a verified email, then creates or updates one parent.
+3. The API sets the session cookie and returns the browser to the validated path. A failure creates no session or user record and lands on `/login` with a generic error.
+4. `GET /auth/session` returns only the user id and display name. `POST /auth/logout` clears the cookie.
+
+### Session and request protection
+
+| Area | Decision |
+|---|---|
+| Session | Stateless HMAC-signed token, 7-day lifetime, no server-side revocation. Session and OAuth state tokens use separate derived keys and strict claim validation. The token is signed, not encrypted, and carries the parent id, email, display name, and role. |
+| Cookie | `HttpOnly`, `SameSite=Lax`, `Secure` on HTTPS, host-only (no `Domain` attribute). |
+| Server-side frontend check | Protected Next.js pages forward only the session cookie to the API. |
+| Account matching | By Google subject first. An existing account is linked by verified email only when it has no Google subject; an account bound to another subject is never re-bound. |
+| CORS | Credentialed, `APP_ORIGIN` only. |
+| Origin check | State-changing requests must carry `Origin: APP_ORIGIN`. The one exemption is the exact path `/billing/webhook`, which is authenticated by the Stripe signature. |
+| Startup | The API exits non-zero, naming the variable and printing no values, when required configuration is missing or invalid. |
+
+Required API variables (names only): `DATABASE_URL`, `APP_ORIGIN`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_CALLBACK_URL`, `AUTH_SESSION_SECRET` (at least 32 characters), `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_MONTHLY_PRICE_ID`. The frontend reads `NEXT_PUBLIC_API_BASE_URL`.
+
+### Deployment assumption for #11
+
+The frontend and API are to be served from **one public origin through a reverse proxy**, so the host-only cookie reaches both. `APP_ORIGIN` is that origin, `NEXT_PUBLIC_API_BASE_URL` and `GOOGLE_CALLBACK_URL` point at the proxied API, and the Stripe webhook must reach the API as `/billing/webhook` with no trailing slash. This is not built yet. Local development relies on cookies being shared across `localhost` ports.
+
+### Open before deployment
+
+**The public `AUTH_SESSION_SECRET` placeholder in `infra/docker/.env.example` is accepted at startup.** The repository is public, so anyone could forge a session, including an admin one, against an instance started with a copied example file. Startup must reject the placeholder, or the example value must be left empty, before any deployment ([#11 precondition](https://github.com/funfordima/kids-books/issues/11#issuecomment-7883511243)). Other open items are listed in the [[Decision Log]] and [[SDLC Progress]].
+
 ## Sources
 
 - [Step 4 story #4](https://github.com/funfordima/kids-books/issues/4)
@@ -165,3 +198,8 @@ Step 10 was integrated through [PR #87](https://github.com/funfordima/kids-books
 - [Step 10 project state](https://github.com/funfordima/kids-books/blob/development/docs/PROJECT_STATE.md)
 - [Dependency security tracker #86](https://github.com/funfordima/kids-books/issues/86)
 - [Project state](https://github.com/funfordima/kids-books/blob/development/docs/PROJECT_STATE.md)
+- [Story #89](https://github.com/funfordima/kids-books/issues/89)
+- [PR #109](https://github.com/funfordima/kids-books/pull/109)
+- [Sign-in source](https://github.com/funfordima/kids-books/tree/development/apps/backend/src/auth)
+- [Origin check source](https://github.com/funfordima/kids-books/blob/development/apps/backend/src/common/origin-check.ts)
+- [Startup configuration check](https://github.com/funfordima/kids-books/blob/development/apps/backend/src/common/environment.ts)

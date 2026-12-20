@@ -1,6 +1,6 @@
 # Agent Workflow
 
-The project uses role separation. The [Projects board](https://github.com/users/funfordima/projects/2) is authoritative for status; issues hold acceptance criteria and role evidence; PRs hold implementation review; repository docs define executable governance; this wiki preserves durable summaries.
+The project uses role separation. The [Projects board](https://github.com/users/funfordima/projects/1) is authoritative for status; issues hold acceptance criteria and role evidence; PRs hold implementation review; repository docs define executable governance; this wiki preserves durable summaries.
 
 ## Roles
 

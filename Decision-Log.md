@@ -1,5 +1,49 @@
 # Decision Log
 
+## 2026-12-20 - Use A 7-Day Stateless Session Without Server-Side Revocation
+
+**Decision:** Parent sessions are signed, stateless cookies that last 7 days. There is no server-side revocation.
+
+**Consequences:** Sign-out clears the browser cookie, but a copied cookie stays valid until it expires. A role change also waits for expiry. Rotating `AUTH_SESSION_SECRET` is the only way to end sessions early, and it ends all of them.
+
+**Open:** Whether server-side revocation is needed is still a product decision.
+
+**Sources:** [story #89](https://github.com/funfordima/kids-books/issues/89), [PR #109](https://github.com/funfordima/kids-books/pull/109), [merge commit](https://github.com/funfordima/kids-books/commit/fa78e9b2180c3a4a1cc2ffbc47595d244b11771b), [Tester PASS](https://github.com/funfordima/kids-books/issues/94#issuecomment-7883461137), [CodeReviewer APPROVE](https://github.com/funfordima/kids-books/issues/95#issuecomment-7883493911), and [project state](https://github.com/funfordima/kids-books/blob/development/docs/PROJECT_STATE.md).
+
+## 2026-12-20 - Link Accounts By Verified Email Only When No Google Subject Exists
+
+**Decision:** Parents are matched by Google subject first. An existing account with the same verified email is linked only if it has no Google subject; an account bound to another subject is never re-bound.
+
+**Open:** Revisit before any seeded, imported, or admin account without a subject can exist. Google is authoritative for an address only for `@gmail.com` or hosted-domain accounts, so a verified flag can be stale for other domains. The review found this latent today because sign-in is the only code that creates users and it always sets a subject.
+
+**Sources:** [story #89](https://github.com/funfordima/kids-books/issues/89), [PR #109](https://github.com/funfordima/kids-books/pull/109), [merge commit](https://github.com/funfordima/kids-books/commit/fa78e9b2180c3a4a1cc2ffbc47595d244b11771b), [Tester PASS](https://github.com/funfordima/kids-books/issues/94#issuecomment-7883461137), [CodeReviewer APPROVE](https://github.com/funfordima/kids-books/issues/95#issuecomment-7883493911), and [project state](https://github.com/funfordima/kids-books/blob/development/docs/PROJECT_STATE.md).
+
+## 2026-12-20 - Restrict State-Changing Requests And CORS To The Frontend Origin
+
+**Decision:** Credentialed CORS allows `APP_ORIGIN` only, and state-changing requests must carry `Origin: APP_ORIGIN`. The signed Stripe webhook at `/billing/webhook` is exempt.
+
+**Rationale:** Cookie authentication needs protection against cross-site requests. The webhook is a server-to-server call authenticated by its Stripe signature instead of a cookie.
+
+**Sources:** [story #89](https://github.com/funfordima/kids-books/issues/89), [PR #109](https://github.com/funfordima/kids-books/pull/109), [merge commit](https://github.com/funfordima/kids-books/commit/fa78e9b2180c3a4a1cc2ffbc47595d244b11771b), [Tester PASS](https://github.com/funfordima/kids-books/issues/94#issuecomment-7883461137), [CodeReviewer APPROVE](https://github.com/funfordima/kids-books/issues/95#issuecomment-7883493911), and [project state](https://github.com/funfordima/kids-books/blob/development/docs/PROJECT_STATE.md).
+
+## 2026-12-20 - Assume One Public Origin Through A Reverse Proxy For #11
+
+**Decision:** #11 is to serve the frontend and API from one public origin through a reverse proxy, keeping the session cookie host-only.
+
+**Rationale:** The cookie must reach both the API and the Next.js server. A host-only cookie does not do that across separate production hosts.
+
+**Open:** Not implemented. The #11 story text does not yet describe the proxy.
+
+**Sources:** [story #11](https://github.com/funfordima/kids-books/issues/11), [story #89](https://github.com/funfordima/kids-books/issues/89), [PR #109](https://github.com/funfordima/kids-books/pull/109), and [project state](https://github.com/funfordima/kids-books/blob/development/docs/PROJECT_STATE.md).
+
+## 2026-12-20 - Add Gap Stories #89-#92 Ahead Of Steps 11 And 12
+
+**Decision:** Sign-in ([#89](https://github.com/funfordima/kids-books/issues/89)), book persistence and status API ([#90](https://github.com/funfordima/kids-books/issues/90)), generation worker and private storage ([#91](https://github.com/funfordima/kids-books/issues/91)), and web reader, library, and PDF download ([#92](https://github.com/funfordima/kids-books/issues/92)) were added as stories. They are to be integrated in that order before [#11](https://github.com/funfordima/kids-books/issues/11), and #12 depends on #11.
+
+**Rationale:** At `f131ef3` the Step 1-10 boundaries did not form a working product: nothing authenticated a parent, books and job status were deferred, no worker ran, and the built API did not start. #11 could not pass its health and smoke criteria.
+
+**Sources:** [#11 blocked report](https://github.com/funfordima/kids-books/issues/11#issuecomment-7882931590) and [dependency order](https://github.com/funfordima/kids-books/issues/11#issuecomment-7883108699).
+
 ## 2026-08-25 - Keep Public Template Publication System-Owned And Fail-Closed
 
 **Decision:** Step 10 publishes public templates only through the backend `template-publication-v1` system workflow. Candidates must pass schema validation, deterministic privacy scanning, moderation, fingerprint uniqueness, semantic uniqueness below `0.90`, and final transaction-scoped catalog rechecks before any public template is created. Parents cannot invoke publication or override public fields, and admins can disable accepted templates but cannot force-publish failed candidates.
