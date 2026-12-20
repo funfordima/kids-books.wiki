@@ -142,15 +142,26 @@ Open follow-ups, none resolved:
 - For #91: skip `FAILED` books, move `Job.status` and `Book.status`, moderate the stored config.
 - Also track: library pagination, name retention, a null byte returning 503, and 22 production `npm audit` findings reported by the Tester (not introduced by this story).
 
+## Gap Story #91 - Generation Worker And Private Storage
+
+**Integrated on 2026-12-20** into `development` in three slices: [PR #112](https://github.com/funfordima/kids-books/pull/112) at [`76ebd83`](https://github.com/funfordima/kids-books/commit/76ebd830fa6d63fe2ec2990d9d0051ff9a0f1a34), [PR #113](https://github.com/funfordima/kids-books/pull/113) at [`b13cb6f`](https://github.com/funfordima/kids-books/commit/b13cb6fb48904f411014b58a54eb2686a7753435) and [PR #114](https://github.com/funfordima/kids-books/pull/114) at [`ed66cfd`](https://github.com/funfordima/kids-books/commit/ed66cfdc39d2bfa07287af0524fe165e85c9b66e).
+
+- Parent story: [#91](https://github.com/funfordima/kids-books/issues/91).
+- Developer: [#101](https://github.com/funfordima/kids-books/issues/101).
+- Tester: [#102](https://github.com/funfordima/kids-books/issues/102) - PASS per slice ([1](https://github.com/funfordima/kids-books/issues/102#issuecomment-7886117149), [2](https://github.com/funfordima/kids-books/issues/102#issuecomment-7889679213), [3](https://github.com/funfordima/kids-books/issues/102#issuecomment-7890856106)).
+- CodeReviewer: [#103](https://github.com/funfordima/kids-books/issues/103) - APPROVE per slice for the same heads.
+- WikiCurator: [#104](https://github.com/funfordima/kids-books/issues/104) - this wiki revision.
+
+At the final head the root gates passed; backend coverage was 84.82% lines and 77.75% branches. Real providers, AWS S3, Google sign-in and a deployment were not verified. Open items are listed in [[Architecture]].
+
 ## Remaining Gap Stories And Release Dependencies
 
 | Story | Scope | State at this revision |
 |---|---|---|
-| [#91](https://github.com/funfordima/kids-books/issues/91) | Generation worker, private image and PDF storage | Open |
 | [#92](https://github.com/funfordima/kids-books/issues/92) | Web reader, library, PDF download | Open |
-| [#11](https://github.com/funfordima/kids-books/issues/11) | Step 11 packaging | Waiting on #91-#92; has the session-secret precondition |
+| [#11](https://github.com/funfordima/kids-books/issues/11) | Step 11 packaging | Waiting on #92; has the session-secret precondition |
 | [#12](https://github.com/funfordima/kids-books/issues/12) | Step 12 QA gates | Depends on #11 |
 
 ## Next Update Trigger
 
-Update this page after integration of #91, #92, or Step 11, a material architecture/governance change, or any further dependency-security decision.
+Update this page after integration of #92 or Step 11, a material architecture/governance change, or any further dependency-security decision.

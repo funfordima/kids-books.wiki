@@ -10,6 +10,19 @@ Copy-Item infra/docker/.env.example infra/docker/.env
 
 Do not commit the active `.env`, reuse example values in production, or place personal, child, or product data in smoke fixtures.
 
+## Run The API And Generation Worker Locally
+
+The full commands are in the [local infrastructure guide](https://github.com/funfordima/kids-books/blob/development/infra/docker/README.md).
+
+1. Start PostgreSQL, Redis and MinIO with Docker Compose and apply the database schema.
+2. Create the private bucket once (`kids-books-private`); do not enable anonymous access.
+3. Run `npm run build`.
+4. Set `GENERATION_PROVIDERS=fake` for a run without external AI calls (`openai`, the default, needs `OPENAI_API_KEY`).
+5. Start the API: `node --env-file=infra/docker/.env apps/backend/dist/main.js`.
+6. Start the worker: `node --env-file=infra/docker/.env apps/backend/dist/worker.js`.
+
+The worker needs `DATABASE_URL`, `REDIS_URL`, `S3_BUCKET`, `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY` (plus `S3_ENDPOINT` for MinIO). PDF export needs the same `S3_*` variables on the API. Percent-encode characters such as `@`, `:` or `#` in the Redis password. The `PDF_EXPORT_BUCKET`, `PDF_EXPORT_LOCAL_STORAGE_DIR` and `PDF_EXPORT_DOWNLOAD_*` variables were removed.
+
 ## Application Quality Gates
 
 The established root gates remain:

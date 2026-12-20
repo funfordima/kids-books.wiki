@@ -110,8 +110,8 @@ Step 9 was integrated through [PR #85](https://github.com/funfordima/kids-books/
 | Snapshot integrity | The backend loads a ready-book snapshot, validates a nonempty contiguous page sequence, computes a deterministic SHA-256 content version, and pairs it with `pdf-layout-v1` for cache identity. |
 | Idempotency | `(bookId, contentVersion, layoutVersion)` is unique in Prisma. Existing ready exports are reused, fresh pending exports fail closed as in-progress, and failed or stale pending records retry only through conditional status/time/lease-claim updates. READY and FAILED transitions require the current render lease. |
 | Rendering | HTML is built server-side from escaped book/page content. The Puppeteer renderer disables JavaScript, intercepts requests, aborts external requests, bounds render/PDF time, enforces print CSS sizing, supports configured Chromium executable paths, and cleans up browser resources. |
-| Resource bounds | PDF export enforces maximum pages, bytes, render concurrency, stale-pending age, and PNG/JPEG/WebP width/height/pixel limits before Chromium decodes image assets. Missing or unavailable images use deterministic placeholders. |
-| Storage | PDFs are stored as private lease-specific objects under validated owner/book/version keys. Including the render lease in the object key prevents stale workers from overwriting another worker's completed PDF bytes/checksum. Metadata stores bucket/key, SHA-256, byte size, content type, and attachment disposition; raw PDF binaries and public URLs are not stored in the database. |
+| Resource bounds | PDF export enforces maximum pages, bytes, render concurrency, stale-pending age, and PNG/JPEG/WebP width/height/pixel limits before Chromium decodes image assets. Missing or unavailable images used deterministic placeholders (since #114 only a page with no recorded image does). |
+| Storage (local-directory adapters replaced by [PR #114](https://github.com/funfordima/kids-books/pull/114), see below) | PDFs are stored as private lease-specific objects under validated owner/book/version keys. Including the render lease in the object key prevents stale workers from overwriting another worker's completed PDF bytes/checksum. Metadata stores bucket/key, SHA-256, byte size, content type, and attachment disposition; raw PDF binaries and public URLs are not stored in the database. |
 | Runtime | `infra/docker/backend-pdf-runtime.Dockerfile` pins `node:22.23.1-bookworm-slim`, Debian Chromium `151.0.7922.173-1~deb12u1`, and `PDF_EXPORT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium`. The image runs as the unprivileged `node` user by default so Chromium sandboxing can remain enabled. `.dockerignore` excludes `.env`, `.git`, dependencies, and generated output from Docker build context. |
 | Scope boundary | Step 9 does not add AI regeneration, public sharing, reader redesign, production S3 adapter wiring, deployment, or billing behavior beyond entitlement checks. |
 
@@ -199,22 +199,63 @@ Defined in one place, [`books/book-status.ts`](https://github.com/funfordima/kid
 | Book `DRAFT` with job `QUEUED` | `queued` |
 | Anything else | `generating` |
 
-### Requirements for the worker story (#91)
+The worker and monthly limit that #90 left open were delivered by #91, described below.
 
-- Move both `Job.status` and `Book.status`; reads never ask Redis.
-- Skip books already marked `FAILED`: a stalled Redis can accept a job late, and its removal is best effort.
-- The review also asks for moderation of the stored config, and for a generation rate limit before or with this story.
+## Generation Worker, Private Storage And Monthly Limit
 
-### Known open issues
+Story [#91](https://github.com/funfordima/kids-books/issues/91) was integrated in three slices, with no schema change or migration.
 
-| Issue | Effect |
+| Slice | PR | Reviewed head | Merge commit |
+|---|---|---|---|
+| Monthly limit | [#112](https://github.com/funfordima/kids-books/pull/112) | [`535d387`](https://github.com/funfordima/kids-books/commit/535d38721321460df4ac648b7744e520d5d5737e) | [`76ebd83`](https://github.com/funfordima/kids-books/commit/76ebd830fa6d63fe2ec2990d9d0051ff9a0f1a34) |
+| Worker and private images | [#113](https://github.com/funfordima/kids-books/pull/113) | [`47ca514`](https://github.com/funfordima/kids-books/commit/47ca514c1c3cdfb5fe5c0e14425d4d16fa9e6601) | [`b13cb6f`](https://github.com/funfordima/kids-books/commit/b13cb6fb48904f411014b58a54eb2686a7753435) |
+| PDF export on stored images | [#114](https://github.com/funfordima/kids-books/pull/114) | [`88a671e`](https://github.com/funfordima/kids-books/commit/88a671e4b404af0274613c65c49f195a9bff8126) | [`ed66cfd`](https://github.com/funfordima/kids-books/commit/ed66cfdc39d2bfa07287af0524fe165e85c9b66e) |
+
+### Pipeline
+
+1. The worker is a separate process (`node apps/backend/dist/worker.js`) that opens no port and consumes the book and picture queues.
+2. Story stage: claim the book job, moderate the stored config, generate and moderate the story, save title, pages and pending pictures in one transaction, enqueue one picture job per page.
+3. Picture stage: generate each image (`1024x1024`) and store it under `users/{userId}/books/{bookId}/pictures/`. Only bucket and key are stored. The last picture makes the book `READY`.
+4. The owner's book detail returns signed image URLs (300 s by default).
+5. PDF export reads those images and writes the PDF to the same private bucket (MinIO locally, S3 in production). A recorded image that cannot be read fails the export with 503 instead of becoming a placeholder.
+
+### Failure states
+
+| Situation | Result |
 |---|---|
-| Billing: entitlement uses `trialEndsAt ?? currentPeriodEnd` | An `ACTIVE` subscriber with a past `trialEndsAt` gets 403 on create, list and detail. The Tester also found that sync stores `currentPeriodEnd` as null ([Tester reproduction](https://github.com/funfordima/kids-books/issues/98#issuecomment-7885624737)). Pre-existing; needs a fix before release; **no GitHub issue is filed yet**. |
-| Redis credentials are not percent-decoded | A password with special characters (for example `@` or `#`) makes every enqueue return 503, with no authentication hint in the log. |
-| No generation limit on `POST /books` | Cost exposure once a worker runs; limit not decided. |
-| No worker runs | Stored books stay `queued`. |
-| Name retention | How long names in `Book.config` are kept, and whether parents can delete them, is undecided. |
-| Null byte in `childName` | Returns 503 instead of 400; nothing is stored. |
+| Flagged input, story or picture prompt | One attempt, nothing flagged is stored, book `FAILED` with a safe code |
+| Timeout, rate limit, provider 5xx or storage error | Three attempts with exponential backoff from 1 s, then `FAILED`; a retry reuses saved pages |
+| Any picture fails for good | The whole book is `FAILED`; no placeholders |
+| Queue job exhausted or lost while the book is still queued | Checked at startup and every 30 s; fails with `GENERATION_FAILED` or `GENERATION_QUEUE_FAILED` |
+| `GENERATING` with no progress for 30 minutes | `FAILED` |
+| Late or duplicate job for a `READY`, `FAILED` or `ARCHIVED` book | No provider call, no write |
+
+### Monthly limit
+
+`POST /books` locks the parent's user row, then counts and inserts in one `READ COMMITTED` transaction. At 10 it stores and enqueues nothing and returns 429 `BOOK_MONTHLY_LIMIT_REACHED` with `resetsAt`; the wizard shows the message. The entitlement check (403) runs first.
+
+### Open items and limits
+
+None is resolved. Items are from the Tester ([#102](https://github.com/funfordima/kids-books/issues/102)) and CodeReviewer ([#103](https://github.com/funfordima/kids-books/issues/103)) records unless noted.
+
+| Area | Open item |
+|---|---|
+| Billing | An `ACTIVE` subscriber whose trial ended gets 403 ([reproduction](https://github.com/funfordima/kids-books/issues/98#issuecomment-7885624737)). Pre-existing, needs a fix before release, **no issue filed** |
+| Security | The public example `AUTH_SESSION_SECRET` is accepted at startup ([#11 precondition](https://github.com/funfordima/kids-books/issues/11#issuecomment-7883511243), from #89) |
+| Content safety | Generated images are moderated at prompt level only; decide before public release |
+| Privacy | Retention and deletion of child and character names is undecided. Images of failed books also stay in storage, and the story title (which may contain a name) is stored as PDF object metadata |
+| PDF size | Worst case (16 noise images at 1024x1024) leaves about 2 MB under the 50 MiB limit. Real provider output, including image size, is unverified; larger or non-square images would exceed the limit on every retry |
+| PDF recovery | A `READY` export whose object is missing is never re-rendered; download returns 503 until the database is fixed by hand |
+| Dependency | BullMQ 6.9.0 was one day old when adopted (6.0.11 workers could stop consuming after a Redis outage; fix first in 6.3.3). Decide before release whether to keep it |
+| Production (#11) | Redis needs persistence: a Redis that loses data fails every queued book. API storage credentials need put, get and delete on the bucket; uploads of up to 50 MiB share a 30 s timeout |
+| Production (#11) | `S3_ENDPOINT` must be reachable by browsers; a containerised worker needs an init process; use a UTC PostgreSQL server (timestamps shift otherwise, pre-existing) |
+| Capacity | No per-parent request rate limit; 1000 simultaneous requests from one parent caused 503s for other parents too |
+| Capacity | The 30-minute check can fail books waiting in a long backlog |
+| Limit accounting | Books failed by the worker still count toward the 10 |
+| Worker | A failed `completed` write on the last attempt fails an otherwise processed book; a `dall-e-*` image model override would fail every book; paid calls can repeat after storage or database faults (at most 3 attempts) |
+| Small | The `S3_*` comment in `infra/docker/.env.example` does not mention PDF export |
+
+Not verified: real OpenAI, AWS S3, Google sign-in, the Linux PDF runtime image, a production deployment. There is no frontend export control yet (#92).
 
 ## Sources
 
@@ -260,3 +301,6 @@ Defined in one place, [`books/book-status.ts`](https://github.com/funfordima/kid
 - [Books source](https://github.com/funfordima/kids-books/tree/development/apps/backend/src/books)
 - [#90 Tester PASS](https://github.com/funfordima/kids-books/issues/98#issuecomment-7885692819)
 - [#90 CodeReviewer APPROVE](https://github.com/funfordima/kids-books/issues/99#issuecomment-7885720107)
+- [Story #91](https://github.com/funfordima/kids-books/issues/91)
+- [Generation source](https://github.com/funfordima/kids-books/tree/development/apps/backend/src/generation), [PDF export source](https://github.com/funfordima/kids-books/tree/development/apps/backend/src/pdf-exports)
+- [#91 Tester evidence](https://github.com/funfordima/kids-books/issues/102) and [CodeReviewer evidence](https://github.com/funfordima/kids-books/issues/103)

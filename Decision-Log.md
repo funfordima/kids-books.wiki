@@ -1,12 +1,55 @@
 # Decision Log
 
+## 2026-12-20 - Limit Each Subscriber To 10 Books Per Month
+
+**Owner decision:** each subscriber is limited to 10 books per month. Nothing else in this entry is an owner decision.
+
+**Assumptions (working defaults implemented in #91, not confirmed by the owner):**
+
+- The month is the calendar month in UTC, not the billing period.
+- Every accepted request counts, including books that later fail and archived books. Requests that never reached the queue do not count.
+- Trial subscribers have the same limit.
+- The rejection is HTTP 429 `BOOK_MONTHLY_LIMIT_REACHED`, and the wizard shows when the limit resets.
+
+**Sources:** [story #91](https://github.com/funfordima/kids-books/issues/91), [PR #112](https://github.com/funfordima/kids-books/pull/112), [merge commit](https://github.com/funfordima/kids-books/commit/76ebd830fa6d63fe2ec2990d9d0051ff9a0f1a34), [Tester PASS](https://github.com/funfordima/kids-books/issues/102#issuecomment-7886117149).
+
+## 2026-12-20 - Run Generation In A Separate Worker With Private Object Storage
+
+**Decision:** A separate process consumes the queues; images and PDFs share one private S3-compatible bucket; only bucket and key are stored and access is by short-lived signed URL. Deterministic fake providers are available locally and refused with `NODE_ENV=production`.
+
+**Defaults (assumptions):** a permanently failed image fails the whole book; images are moderated at prompt level only; a book with no progress for 30 minutes is failed; image timeout is 120 s; retries back off from 1 s.
+
+**Consequences:** OpenAI SDK retries are off, so the queue is the only retry layer. The worker settles queued books whose job was exhausted or lost.
+
+**Sources:** [story #91](https://github.com/funfordima/kids-books/issues/91), [PR #113](https://github.com/funfordima/kids-books/pull/113), [merge commit](https://github.com/funfordima/kids-books/commit/b13cb6fb48904f411014b58a54eb2686a7753435), [Tester PASS](https://github.com/funfordima/kids-books/issues/102#issuecomment-7889679213).
+
+## 2026-12-20 - Upgrade BullMQ To 6.9.0
+
+**Decision:** BullMQ moved from 6.0.11 to 6.9.0.
+
+**Rationale:** On 6.0.11, refusing Redis connections for 10 s or more left a running worker consuming nothing until restarted. The upstream fix first shipped in 6.3.3.
+
+**Open:** 6.9.0 was published one day before adoption. Before release, keep it deliberately or pin an older release with the fix and rerun the outage tests.
+
+**Sources:** [PR #113](https://github.com/funfordima/kids-books/pull/113), [CodeReviewer evidence](https://github.com/funfordima/kids-books/issues/103).
+
+## 2026-12-20 - Request Square Images So Full Books Fit The PDF Limit
+
+**Decision:** The image adapter requests `1024x1024`, and a recorded image that cannot be read fails the export instead of being replaced.
+
+**Rationale:** 12- and 16-page books with 1536x1024 textured images exceeded the 50 MiB PDF limit.
+
+**Open:** Headroom is about 2 MB in the worst case and real provider output is unverified. Any change of image size, format or provider needs the size check repeated.
+
+**Sources:** [PR #114](https://github.com/funfordima/kids-books/pull/114), [merge commit](https://github.com/funfordima/kids-books/commit/ed66cfdc39d2bfa07287af0524fe165e85c9b66e), [Tester PASS](https://github.com/funfordima/kids-books/issues/102#issuecomment-7890856106).
+
 ## 2026-12-20 - Store Book Requests First And Fail Fast When The Queue Is Unavailable
 
 **Decision:** `POST /books` stores the book and job, then enqueues with a 3-second deadline. A failed enqueue marks both failed and returns 503. Without `REDIS_URL` nothing is stored. Queue payloads carry identifiers only; the wizard config, including names, stays in `Book.config`.
 
 **Consequences:** A request is never held while Redis reconnects, and a book is not shown as queued without a job. A stalled Redis can still accept a job late, so the worker must skip `FAILED` books.
 
-**Open:** No generation limit on `POST /books`, and no retention or deletion rule for stored names.
+**Open:** No retention or deletion rule for stored names. (The missing generation limit was closed by the 10-per-month entry above.)
 
 **Sources:** [story #90](https://github.com/funfordima/kids-books/issues/90), [PR #111](https://github.com/funfordima/kids-books/pull/111), [merge commit](https://github.com/funfordima/kids-books/commit/3c2d9a6e26ad97793aa4d374e699913d47b41a2e), [Tester PASS](https://github.com/funfordima/kids-books/issues/98#issuecomment-7885692819), [CodeReviewer APPROVE](https://github.com/funfordima/kids-books/issues/99#issuecomment-7885720107), and [project state](https://github.com/funfordima/kids-books/blob/development/docs/PROJECT_STATE.md).
 
