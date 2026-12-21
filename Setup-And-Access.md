@@ -23,6 +23,17 @@ The full commands are in the [local infrastructure guide](https://github.com/fun
 
 The worker needs `DATABASE_URL`, `REDIS_URL`, `S3_BUCKET`, `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY` (plus `S3_ENDPOINT` for MinIO). PDF export needs the same `S3_*` variables on the API. Percent-encode characters such as `@`, `:` or `#` in the Redis password. The `PDF_EXPORT_BUCKET`, `PDF_EXPORT_LOCAL_STORAGE_DIR` and `PDF_EXPORT_DOWNLOAD_*` variables were removed.
 
+## Billing Backfill (Operator)
+
+Run this once per environment after deploying [#115](https://github.com/funfordima/kids-books/issues/115), before parents rely on entitlement. Subscriptions stored before the fix may have no period end, and `ACTIVE` rows without one are refused (fail closed).
+
+1. `npm run build`
+2. `npm run billing:backfill -w @kids-books/backend`, with the production environment (`DATABASE_URL`, Stripe and session variables).
+3. It re-reads up to 200 non-terminal subscriptions (`TRIALING`, `ACTIVE`, `PAST_DUE`, `INCOMPLETE`, `UNPAID`, `PAUSED`) from Stripe through the webhook mapping, and prints counts only: `scanned`, `updated`, `unchanged`, `failed`. It exits 1 if any failed.
+4. It is idempotent. Repeat until `scanned` is 0.
+
+Known limits: the 200-row cap can be starved by unfixable rows, and a bootstrap failure such as a missing `DATABASE_URL` exits without a message (see [[Architecture]]).
+
 ## Application Quality Gates
 
 The established root gates remain:

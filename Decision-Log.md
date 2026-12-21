@@ -1,5 +1,19 @@
 # Decision Log
 
+## 2026-12-21 - Bound Entitlement By Paid Period, Fail Closed
+
+**Assumptions (working defaults implemented in [#115](https://github.com/funfordima/kids-books/issues/115), not confirmed by the owner):**
+
+- `TRIALING` is bounded by the trial end and `ACTIVE` by the current period end read from the Stripe subscription items; `trial_end` is never used for `ACTIVE`.
+- A missing bound is refused, never open-ended.
+- No grace period; access ends strictly at the bound (`<`).
+- With several items the latest period end is used.
+- Existing rows without a period end are fixed by an operator backfill, not reconcile-on-read.
+
+**Rationale:** a stale `trial_end` made paying subscribers get 403 after the trial; failing closed avoids unlimited access, at the cost of brief refusals if a renewal webhook is late.
+
+**Sources:** [#115](https://github.com/funfordima/kids-books/issues/115), [PR #120](https://github.com/funfordima/kids-books/pull/120), [Tester PASS](https://github.com/funfordima/kids-books/issues/117#issuecomment-7906125653), [CodeReviewer](https://github.com/funfordima/kids-books/issues/118#issuecomment-7906175412).
+
 ## 2026-12-20 - Limit Each Subscriber To 10 Books Per Month
 
 **Owner decision:** each subscriber is limited to 10 books per month. Nothing else in this entry is an owner decision.

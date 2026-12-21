@@ -97,8 +97,24 @@ Step 8 was integrated through [PR #84](https://github.com/funfordima/kids-books/
 | Webhook verification | The Nest app enables raw request bodies so Stripe webhooks are verified with the raw body, `Stripe-Signature`, and the server-only webhook secret before side effects. |
 | Webhook receipts | Verified events are stored by unique Stripe event ID with safe metadata only. Completed duplicates are acknowledged without side effects; failed duplicates return retryable service-unavailable responses. |
 | Reconciliation | Subscription lifecycle and invoice events retrieve the current provider Subscription before local entitlement changes. Events older than the local `latestEventCreatedAt` are recorded as ignored with `stale_event` and cannot overwrite newer local state. |
-| Entitlement gating | Book creation calls backend billing entitlement checks and fails closed unless the latest local subscription state is active or trialing and unexpired. Frontend success redirects only display backend verification results; redirects do not grant access. |
+| Entitlement gating | Book creation calls backend billing entitlement checks and fails closed unless the latest local subscription state is active or trialing and unexpired. Frontend success redirects only display backend verification results; redirects do not grant access. Bounds are described in "Entitlement bounds" below. |
 | Scope boundary | Refunds, proration, customer portal, multiple plans, production Stripe account or Price creation, deployment, and live payment verification remain later work. |
+
+### Entitlement bounds
+
+Fixed by [#115](https://github.com/funfordima/kids-books/issues/115) ([PR #120](https://github.com/funfordima/kids-books/pull/120), [`4d8b30d`](https://github.com/funfordima/kids-books/commit/4d8b30da77b75b423e7e0c3b1978e390d7526f01)). `BillingService.getEntitlement` is the single decision point for book create, list and read, PDF export, the billing entitlement endpoint and checkout-success verification.
+
+- `TRIALING` is allowed until the trial end (`trial_end`).
+- `ACTIVE` is allowed until the current period end. `trial_end` is never used for `ACTIVE` (Stripe keeps it after the trial converts; it caused the 403).
+- Sync reads the period from the Stripe subscription items, where the pinned API version provides it, not from the subscription object. With several items the latest end wins; with none the bound is missing.
+- A missing bound fails closed: `TRIALING` without a trial end or `ACTIVE` without a period end is refused.
+- The comparison is strict `<`: access ends at the bound. There is no grace period, so a late renewal webhook can briefly refuse a paying parent.
+- Every other status is refused (`subscription_required`); a past bound gives `subscription_expired`.
+- `trialStartedAt` and `trialEndsAt` are still stored and `hasUsedTrial` is unchanged. No schema change.
+
+Rows written before the fix may hold a null `currentPeriodEnd` and stay refused until the backfill runs (see [[Setup And Access]]).
+
+Evidence: Tester [#117 PASS](https://github.com/funfordima/kids-books/issues/117#issuecomment-7906125653), CodeReviewer [#118](https://github.com/funfordima/kids-books/issues/118#issuecomment-7906175412).
 
 ## PDF Export Architecture
 
@@ -240,7 +256,9 @@ None is resolved. Items are from the Tester ([#102](https://github.com/funfordim
 
 | Area | Open item |
 |---|---|
-| Billing | An `ACTIVE` subscriber whose trial ended gets 403 ([reproduction](https://github.com/funfordima/kids-books/issues/98#issuecomment-7885624737)). Pre-existing, needs a fix before release, **no issue filed** |
+| Billing backfill | The backfill re-reads at most 200 rows per run, and rows that cannot be fixed (for example a subscription deleted in Stripe) are scanned again each run, so they can starve fixable rows. **No issue filed** |
+| Billing backfill | The CLI exits silently on a bootstrap failure such as a missing `DATABASE_URL`, with no message. **No issue filed** |
+| Billing | The owner has not confirmed the [#115](https://github.com/funfordima/kids-books/issues/115) assumptions: no grace period, strict `<` boundary, a missing bound fails closed, latest end among several items, backfill instead of reconcile-on-read. **No issue filed** |
 | Security | The public example `AUTH_SESSION_SECRET` is accepted at startup ([#11 precondition](https://github.com/funfordima/kids-books/issues/11#issuecomment-7883511243), from #89) |
 | Content safety | Generated images are moderated at prompt level only; decide before public release |
 | Privacy | Retention and deletion of child and character names is undecided. Images of failed books also stay in storage, and the story title (which may contain a name) is stored as PDF object metadata |

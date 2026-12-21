@@ -2,7 +2,7 @@
 
 Durable project memory for [funfordima/kids-books](https://github.com/funfordima/kids-books). The [DarkFactory SDLC board](https://github.com/users/funfordima/projects/1) remains the source of truth for live work status; this wiki summarizes architecture, decisions, and operating lessons.
 
-## Current As Of 2026-12-20
+## Current As Of 2026-12-21
 
 **The generation worker, private image storage, PDF export on stored images and the monthly book limit ([#91](https://github.com/funfordima/kids-books/issues/91)) are integrated into `development`** through [PR #112](https://github.com/funfordima/kids-books/pull/112) ([`76ebd83`](https://github.com/funfordima/kids-books/commit/76ebd830fa6d63fe2ec2990d9d0051ff9a0f1a34)), [PR #113](https://github.com/funfordima/kids-books/pull/113) ([`b13cb6f`](https://github.com/funfordima/kids-books/commit/b13cb6fb48904f411014b58a54eb2686a7753435)) and [PR #114](https://github.com/funfordima/kids-books/pull/114) ([`ed66cfd`](https://github.com/funfordima/kids-books/commit/ed66cfdc39d2bfa07287af0524fe165e85c9b66e)).
 
@@ -12,7 +12,7 @@ With deterministic fake providers, a request now becomes a ready, illustrated bo
 
 **Open before release:**
 
-- An `ACTIVE` subscriber with a past `trialEndsAt` gets 403 on creating, listing and reading books; **no GitHub issue is filed yet**.
+- Fixed in [#115](https://github.com/funfordima/kids-books/issues/115) ([PR #120](https://github.com/funfordima/kids-books/pull/120), [`4d8b30d`](https://github.com/funfordima/kids-books/commit/4d8b30da77b75b423e7e0c3b1978e390d7526f01)): an `ACTIVE` subscriber after the trial is no longer refused. **Before release, an operator must run the billing backfill** for rows stored with no period end, or those parents stay refused ([[Setup And Access]]). Follow-ups are listed in [[Architecture]].
 - Startup accepts the public `AUTH_SESSION_SECRET` placeholder from `infra/docker/.env.example` ([#11 precondition](https://github.com/funfordima/kids-books/issues/11#issuecomment-7883511243)).
 - Image moderation and the retention of child and character names are undecided.
 - The full list of worker, storage and PDF limits is in [[Architecture]].

@@ -136,7 +136,7 @@ The merged scope stores and queues book requests (`POST /books`), adds owned lib
 
 Open follow-ups, none resolved:
 
-- `ACTIVE` subscriber with a past `trialEndsAt` gets 403; needs a P0 fix before release; no GitHub issue filed yet.
+- `ACTIVE` subscriber with a past `trialEndsAt` getting 403: fixed by P0 story [#115](https://github.com/funfordima/kids-books/issues/115), see below.
 - Redis passwords with special characters fail.
 - No generation limit on `POST /books`.
 - For #91: skip `FAILED` books, move `Job.status` and `Book.status`, moderate the stored config.
@@ -153,6 +153,23 @@ Open follow-ups, none resolved:
 - WikiCurator: [#104](https://github.com/funfordima/kids-books/issues/104) - this wiki revision.
 
 At the final head the root gates passed; backend coverage was 84.82% lines and 77.75% branches. Real providers, AWS S3, Google sign-in and a deployment were not verified. Open items are listed in [[Architecture]].
+
+## P0 Bug #115 - Entitlement Bounds After Trial
+
+**Integrated on 2026-12-21:** [PR #120](https://github.com/funfordima/kids-books/pull/120) merged into `development` at [`4d8b30d`](https://github.com/funfordima/kids-books/commit/4d8b30da77b75b423e7e0c3b1978e390d7526f01).
+
+- Parent story: [#115](https://github.com/funfordima/kids-books/issues/115). Developer: [#116](https://github.com/funfordima/kids-books/issues/116).
+- Tester: [#117 PASS](https://github.com/funfordima/kids-books/issues/117#issuecomment-7906125653).
+- CodeReviewer: [#118](https://github.com/funfordima/kids-books/issues/118#issuecomment-7906175412).
+- WikiCurator: [#119](https://github.com/funfordima/kids-books/issues/119) - this wiki revision.
+
+`TRIALING` is bounded by the trial end and `ACTIVE` by the period end read from Stripe subscription items; a missing bound fails closed. Details: [[Architecture]]. An operator must run the billing backfill ([[Setup And Access]]).
+
+Open follow-ups, none resolved and no GitHub issues filed yet:
+
+- The backfill's 200-row cap can be starved by unfixable rows.
+- The backfill CLI exits silently on a bootstrap failure such as a missing `DATABASE_URL`.
+- Owner decisions still unconfirmed (assumptions in #115): no grace period, strict `<` boundary, fail closed on a missing bound, latest end among several items, backfill instead of reconcile-on-read.
 
 ## Remaining Gap Stories And Release Dependencies
 
