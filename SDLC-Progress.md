@@ -171,14 +171,28 @@ Open follow-ups, none resolved and no GitHub issues filed yet:
 - The backfill CLI exits silently on a bootstrap failure such as a missing `DATABASE_URL`.
 - Owner decisions still unconfirmed (assumptions in #115): no grace period, strict `<` boundary, fail closed on a missing bound, latest end among several items, backfill instead of reconcile-on-read.
 
+## Gap Story #92 - Web Reader, Library And PDF Download
+
+**Integrated on 2026-12-21:** [PR #121](https://github.com/funfordima/kids-books/pull/121) merged into `development` at [`b0d3668`](https://github.com/funfordima/kids-books/commit/b0d3668bc4057e295713e813b8bc07209b5bb1b4). Exact reviewed head: [`e26d7e5`](https://github.com/funfordima/kids-books/commit/e26d7e51a628207e85282a577bf41f3afa6df3f7).
+
+- Parent story: [#92](https://github.com/funfordima/kids-books/issues/92). Developer: [#105](https://github.com/funfordima/kids-books/issues/105).
+- Tester: [#106 PASS](https://github.com/funfordima/kids-books/issues/106#issuecomment-7913141034) after an earlier FAIL on `ae7ae4e` (library link name, focus after download, recovery announcement); root gates passed, frontend 112 tests and 94.7% lines.
+- CodeReviewer: [#107 APPROVE](https://github.com/funfordima/kids-books/issues/107#issuecomment-7913210517) with three non-blocking warnings.
+- WikiCurator: [#108](https://github.com/funfordima/kids-books/issues/108) - this wiki revision.
+
+Frontend only. Details, defaults and warnings: [[Architecture]] and [[Decision Log]]. Not verified: real Google, OpenAI and S3, other browsers, a screen reader, and the stall limit and 70 s timeout in real time.
+
 ## Remaining Gap Stories And Release Dependencies
+
+Done: #89, #90, #91, #115 and #92.
 
 | Story | Scope | State at this revision |
 |---|---|---|
-| [#92](https://github.com/funfordima/kids-books/issues/92) | Web reader, library, PDF download | Open |
-| [#11](https://github.com/funfordima/kids-books/issues/11) | Step 11 packaging | Waiting on #92; has the session-secret precondition |
+| [#11](https://github.com/funfordima/kids-books/issues/11) | Step 11 packaging | Open; its prerequisite #92 is integrated; has the session-secret precondition |
 | [#12](https://github.com/funfordima/kids-books/issues/12) | Step 12 QA gates | Depends on #11 |
+
+Pre-release list, all still open: replace the public `AUTH_SESSION_SECRET` placeholder check; run the billing backfill; decide image moderation and name retention; keep or pin BullMQ 6.9.0; verify real OpenAI, S3 and Google; the #86 audit finding and the Reviewer warnings above.
 
 ## Next Update Trigger
 
-Update this page after integration of #92 or Step 11, a material architecture/governance change, or any further dependency-security decision.
+Update this page after integration of Step 11, a material architecture/governance change, or any further dependency-security decision.

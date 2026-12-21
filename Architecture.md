@@ -83,7 +83,7 @@ Step 7 was integrated through [PR #83](https://github.com/funfordima/kids-books/
 | Shared wizard contract | `@kids-books/shared` exports Zod contracts for age bands, pronouns, page counts, age/story matrix, educational subtype requirement, settings, illustration styles, book wizard config, and safe return paths. |
 | Wizard state | The five-step book wizard stores parent-entered personalization in component memory only, validates through the shared contract, disables duplicate submission, and sends one typed backend request. |
 | Honest states | Empty/error/unauthorized/rate-limit/unavailable states use accessible status and error panels. The UI does not fabricate books, call OpenAI/image providers directly, store tokens, or persist child data in browser storage. |
-| Scope boundary | Full reader pages, Stripe billing, PDF export, public-template publication, live OAuth/session exchange, and production deployment remain later work. |
+| Scope boundary | Stripe billing, PDF export, public-template publication, live OAuth/session exchange, and production deployment remain later work. |
 
 ## Stripe Billing Architecture
 
@@ -273,7 +273,38 @@ None is resolved. Items are from the Tester ([#102](https://github.com/funfordim
 | Worker | A failed `completed` write on the last attempt fails an otherwise processed book; a `dall-e-*` image model override would fail every book; paid calls can repeat after storage or database faults (at most 3 attempts) |
 | Small | The `S3_*` comment in `infra/docker/.env.example` does not mention PDF export |
 
-Not verified: real OpenAI, AWS S3, Google sign-in, the Linux PDF runtime image, a production deployment. There is no frontend export control yet (#92).
+Not verified: real OpenAI, AWS S3, Google sign-in, the Linux PDF runtime image, a production deployment. The frontend export control is described in the Web Reader section below.
+
+## Web Reader, Library And PDF Download
+
+Integrated through [PR #121](https://github.com/funfordima/kids-books/pull/121) at [`b0d3668`](https://github.com/funfordima/kids-books/commit/b0d3668bc4057e295713e813b8bc07209b5bb1b4) (reviewed head `e26d7e5`). Frontend only: no backend, schema or migration change.
+
+| Area | Behaviour |
+|---|---|
+| Library | `/library` lists the parent's books with a text status badge (Waiting to start, Being written, Ready, Could not be created) and a link named `Open book: <title>`. No pagination. |
+| Reader | `/book/[id]` is a server component that checks the session and reads `GET /books/:id` with the forwarded cookie. A malformed id is a 404 with no API call. A client reader shows pages in order with previous/next and "Page X of N"; a page whose picture is not ready shows a labelled placeholder. |
+| Polling | While a book is queued or generating, the browser re-fetches every 3 s (never two at once), pauses while the tab is hidden, looks again when visible, keeps the last good content on a failed look, and stops on completed, failed, 401/403/404 or unmount. |
+| Stall limit | Polling stops 10 minutes after the page opened (`DEFAULT_STALL_LIMIT_MS` in `lib/book-poller.ts`; optional `NEXT_PUBLIC_BOOK_STALL_LIMIT_MS`). The reader then shows Refresh and "Create a new book"; there is no automatic retry. |
+| Signed image URLs | Image links expire. When a picture fails to load the reader re-fetches the book once for fresh links and does not loop. Links live only in the current response; they are never logged or put in an app URL. |
+| Download PDF | Shown only on a completed book. One click runs `POST /books/:id/pdf-exports` (70 s client timeout; button disabled with a "Preparing your PDF" message; duplicate clicks ignored), then `GET .../download`, then starts the download at once through a hidden anchor. A fresh signed URL is fetched on every click. |
+| No plain link | By design there is no visible fallback link: the signed URL is never shown or stored. If the download does not start, the parent chooses Download PDF again. |
+| Error mapping | 401 redirects to `/login?returnTo=/book/<id>`; 403 shows a subscription notice with a pricing link (also on `/library`); 404 shows a generic not-found view; 409 means the PDF is already being prepared; 422 "cannot be exported"; 503 or timeout "We couldn't prepare the PDF"; anything else is retryable with Refresh. Messages are generic. |
+| Accessibility | One polite live region announces page and status changes and "Connection restored"; focus returns to the Download PDF button after a download; `prefers-reduced-motion` disables page animation. |
+| Failed books | A failed book shows whatever pages exist under a notice. |
+
+### Frontend test tooling
+
+Dev dependencies, pinned: `jsdom` 29.1.1, `@testing-library/react` 16.3.3, `@testing-library/dom` 10.4.2 and `axe-core` 4.14.1 in `apps/frontend`, plus `react` and `react-dom` 19.2.4 as root dev dependencies. Why the root pin: the root had hoisted React 18 (pulled in for Prisma Studio), so Testing Library rendered with a different React than the frontend; pinning 19.2.4 at the root leaves one copy. Component tests opt in to jsdom per file (`// @vitest-environment jsdom`); other tests stay on node. axe runs through `src/test-utils/axe.ts` and reports serious and critical findings only; jsdom does not compute colour contrast. `npm audit` totals did not change (35, 20 production).
+
+### Not verified and known warnings
+
+Not verified: real Google sign-in, real OpenAI, real S3, Firefox and Safari, a screen reader, and the 10-minute stall and 70 s timeout in real time (a shortened stall limit was exercised). axe in real Chromium over the library and reader states at 1280, 375 and 320 px was clean; the not-found view has no h1 (moderate, unchanged).
+
+Reviewer warnings, non-blocking and unresolved:
+
+- The download accepts `http:` URLs as well as `https:` (needed for local MinIO); consider restricting to `https:` in production.
+- The server-rendered reader HTML contains short-lived signed image URLs (inherent to server rendering).
+- Two reader effects carry an `eslint-disable` for `react-hooks/exhaustive-deps`, justified by comments but fragile.
 
 ## Sources
 
@@ -322,3 +353,7 @@ Not verified: real OpenAI, AWS S3, Google sign-in, the Linux PDF runtime image, 
 - [Story #91](https://github.com/funfordima/kids-books/issues/91)
 - [Generation source](https://github.com/funfordima/kids-books/tree/development/apps/backend/src/generation), [PDF export source](https://github.com/funfordima/kids-books/tree/development/apps/backend/src/pdf-exports)
 - [#91 Tester evidence](https://github.com/funfordima/kids-books/issues/102) and [CodeReviewer evidence](https://github.com/funfordima/kids-books/issues/103)
+- [Story #92](https://github.com/funfordima/kids-books/issues/92)
+- [PR #121](https://github.com/funfordima/kids-books/pull/121)
+- [Reader and library source](https://github.com/funfordima/kids-books/tree/development/apps/frontend/src)
+- [#92 Tester PASS](https://github.com/funfordima/kids-books/issues/106#issuecomment-7913141034) and [CodeReviewer APPROVE](https://github.com/funfordima/kids-books/issues/107#issuecomment-7913210517)

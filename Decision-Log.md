@@ -1,5 +1,26 @@
 # Decision Log
 
+## 2026-12-21 - Web Reader, Library And PDF Download Defaults
+
+**Assumptions (working defaults implemented in [#92](https://github.com/funfordima/kids-books/issues/92), not confirmed by the owner):**
+
+- The reader polls every 3 s, paused while the tab is hidden.
+- Polling stops after a 10-minute stall limit, overridable through `NEXT_PUBLIC_BOOK_STALL_LIMIT_MS`.
+- A failed book still shows the pages that exist, under a notice.
+- The library has no pagination.
+- A lapsed subscriber (403) sees a notice with a link to pricing.
+- The downloaded PDF filename comes from the book title.
+
+**Decision with a deviation:** there is no plain download link fallback. The signed URL is never shown or stored (AC-8 over the assumed default); the parent chooses Download PDF again to get a fresh link.
+
+**Decision (tooling):** jsdom, Testing Library and axe-core are added as pinned dev dependencies, and `react`/`react-dom` 19.2.4 are pinned at the root so tests and the app share one React (the root had hoisted React 18 for Prisma Studio).
+
+**Not verified:** real Google, OpenAI and S3; Firefox and Safari; a screen reader; the 10-minute stall and 70 s timeout in real time.
+
+**Reviewer warnings (non-blocking, open):** `http:` URLs are accepted for download; signed image URLs appear in server-rendered HTML; two effects use `eslint-disable` for exhaustive-deps.
+
+**Sources:** [#92](https://github.com/funfordima/kids-books/issues/92), [PR #121](https://github.com/funfordima/kids-books/pull/121), [Tester PASS](https://github.com/funfordima/kids-books/issues/106#issuecomment-7913141034), [CodeReviewer APPROVE](https://github.com/funfordima/kids-books/issues/107#issuecomment-7913210517).
+
 ## 2026-12-21 - Bound Entitlement By Paid Period, Fail Closed
 
 **Assumptions (working defaults implemented in [#115](https://github.com/funfordima/kids-books/issues/115), not confirmed by the owner):**

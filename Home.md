@@ -4,9 +4,11 @@ Durable project memory for [funfordima/kids-books](https://github.com/funfordima
 
 ## Current As Of 2026-12-21
 
+**The web reader, library and Download PDF control ([#92](https://github.com/funfordima/kids-books/issues/92)) are integrated into `development`** through [PR #121](https://github.com/funfordima/kids-books/pull/121) ([`b0d3668`](https://github.com/funfordima/kids-books/commit/b0d3668bc4057e295713e813b8bc07209b5bb1b4)). A parent can open a book at `/book/[id]`, watch it fill in, and download the PDF. Defaults are unconfirmed owner decisions, see [[Decision Log]]; details in [[Architecture]]. Remaining: [#11](https://github.com/funfordima/kids-books/issues/11) and [#12](https://github.com/funfordima/kids-books/issues/12) plus the pre-release list below.
+
 **The generation worker, private image storage, PDF export on stored images and the monthly book limit ([#91](https://github.com/funfordima/kids-books/issues/91)) are integrated into `development`** through [PR #112](https://github.com/funfordima/kids-books/pull/112) ([`76ebd83`](https://github.com/funfordima/kids-books/commit/76ebd830fa6d63fe2ec2990d9d0051ff9a0f1a34)), [PR #113](https://github.com/funfordima/kids-books/pull/113) ([`b13cb6f`](https://github.com/funfordima/kids-books/commit/b13cb6fb48904f411014b58a54eb2686a7753435)) and [PR #114](https://github.com/funfordima/kids-books/pull/114) ([`ed66cfd`](https://github.com/funfordima/kids-books/commit/ed66cfdc39d2bfa07287af0524fe165e85c9b66e)).
 
-With deterministic fake providers, a request now becomes a ready, illustrated book that can be exported as a PDF. It has not been verified with real OpenAI, AWS S3 or Google sign-in, and nothing is deployed. The web reader, library and download control are [#92](https://github.com/funfordima/kids-books/issues/92), a prerequisite of [#11](https://github.com/funfordima/kids-books/issues/11); [#12](https://github.com/funfordima/kids-books/issues/12) depends on #11.
+With deterministic fake providers, a request now becomes a ready, illustrated book that can be exported as a PDF. It has not been verified with real OpenAI, AWS S3 or Google sign-in, and nothing is deployed. [#12](https://github.com/funfordima/kids-books/issues/12) depends on #11 (#11 is no longer blocked by #92).
 
 **Product limit (owner decision, 2026-12-20):** 10 books per month for each subscriber. How they are counted is an assumption, see [[Decision Log]].
 

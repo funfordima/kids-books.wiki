@@ -23,6 +23,10 @@ The full commands are in the [local infrastructure guide](https://github.com/fun
 
 The worker needs `DATABASE_URL`, `REDIS_URL`, `S3_BUCKET`, `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY` (plus `S3_ENDPOINT` for MinIO). PDF export needs the same `S3_*` variables on the API. Percent-encode characters such as `@`, `:` or `#` in the Redis password. The `PDF_EXPORT_BUCKET`, `PDF_EXPORT_LOCAL_STORAGE_DIR` and `PDF_EXPORT_DOWNLOAD_*` variables were removed.
 
+## Reader Configuration
+
+Optional `NEXT_PUBLIC_BOOK_STALL_LIMIT_MS` (frontend, public by design) overrides the 10-minute reader stall limit; leave unset in production. Frontend component tests need no setup beyond `npm ci` (jsdom, Testing Library and axe-core are dev dependencies; see [[Architecture]]).
+
 ## Billing Backfill (Operator)
 
 Run this once per environment after deploying [#115](https://github.com/funfordima/kids-books/issues/115), before parents rely on entitlement. Subscriptions stored before the fix may have no period end, and `ACTIVE` rows without one are refused (fail closed).
